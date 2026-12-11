@@ -1,8 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Check, Loader2, Music, Save, Trash2, Upload } from "lucide-react";
-import type { AnimationSettings, CameraStyle, FontId, MapStyleId, MarkerStyle, PresetId, SavedPreset } from "@/lib/types";
-import { PRESETS, ROUTE_COLORS } from "@/lib/engine/presets";
+import type { AnimationSettings, CameraStyle, FontId, MapStyleId, MarkerStyle, PresetId, SavedPreset, TransportMode } from "@/lib/types";
+import { TRANSPORT_MODES } from "@/lib/types";
+import { PRESETS, ROUTE_COLORS, STOP_SECONDS, TRAVEL_SECONDS } from "@/lib/engine/presets";
+import { TRANSPORT } from "@/lib/transport";
+import { MODE_ICON } from "./modeIcons";
 import { MAP_STYLES } from "@/lib/render/mapStyles";
 import { api } from "@/lib/api";
 
@@ -54,7 +57,44 @@ function Slider({ label, value, min, max, step, format, onChange }: { label: str
   );
 }
 
-export function StylePanel({ settings, onChange, onPreset, showIntroFields = true }: {
+export function formatSeconds(sec: number) {
+  if (sec < 60) return `${sec % 1 ? sec.toFixed(1) : sec} s`;
+  const m = Math.floor(sec / 60), r = Math.round(sec % 60);
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
+/**
+ * A slider for a duration whose leftmost position means "Auto".
+ * `value` undefined is Auto; `autoLabel` says what Auto means here.
+ */
+export function DurationSlider({ label, icon, value, range, autoLabel, onChange }: {
+  label: React.ReactNode;
+  icon?: React.ReactNode;
+  value: number | undefined;
+  range: { min: number; max: number };
+  autoLabel: string;
+  onChange: (sec: number | undefined) => void;
+}) {
+  const step = 0.5;
+  const pos = value == null ? range.min - step : value;
+  return (
+    <label className="block text-sm text-ink/80">
+      <span className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5">{icon}{label}</span>
+        <span className={`font-mono text-xs ${value == null ? "text-ink/40" : "font-semibold text-brand"}`}>{value == null ? autoLabel : formatSeconds(value)}</span>
+      </span>
+      <input type="range" min={range.min - step} max={range.max} step={step} value={pos}
+        onChange={(e) => { const v = Number(e.target.value); onChange(v < range.min ? undefined : v); }}
+        className="mt-1 w-full" aria-valuetext={value == null ? autoLabel : `${value} seconds`} />
+    </label>
+  );
+}
+
+export function StylePanel({ settings, onChange, onPreset, showIntroFields = true, modes, durationMs }: {
+  /** Transport modes the animation uses; their timing rows come first. */
+  modes?: TransportMode[];
+  /** Length of the animation with these settings, shown under the timing controls. */
+  durationMs?: number;
   settings: AnimationSettings;
   onChange: (patch: Partial<AnimationSettings>) => void;
   onPreset: (id: PresetId) => void;
@@ -62,6 +102,10 @@ export function StylePanel({ settings, onChange, onPreset, showIntroFields = tru
 }) {
   const s = settings;
   const [saved, setSaved] = useState<SavedPreset[]>([]);
+  const [showAllModes, setShowAllModes] = useState(false);
+  const timingModes = modes?.length ? [...modes, ...TRANSPORT_MODES.filter((m) => !modes.includes(m))] : [...TRANSPORT_MODES];
+  // Modes in use, plus any with a time already set, at least three rows.
+  const shownModes = Math.max(3, modes?.length ?? 0, ...timingModes.map((m, i) => (settings.travelTime[m] != null ? i + 1 : 0)));
   const [savingPreset, setSavingPreset] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [musicErr, setMusicErr] = useState<string | null>(null);
@@ -133,10 +177,33 @@ export function StylePanel({ settings, onChange, onPreset, showIntroFields = tru
         <Segmented<MarkerStyle> value={s.markerStyle} onChange={(v) => onChange({ markerStyle: v })} options={[["glow", "Glow"], ["ring", "Ring"], ["pin", "Pin"], ["dot", "Dot"]]} />
       </Section>
 
-      <Section title="Camera & pacing">
+      <Section title="Camera">
         <Segmented<CameraStyle> value={s.camera} onChange={(v) => onChange({ camera: v })} options={[["dynamic", "Dynamic"], ["smooth", "Smooth"], ["static", "Static"]]} />
         <Slider label="Tilt" value={s.pitch} min={0} max={60} step={1} format={(v) => `${v}°`} onChange={(v) => onChange({ pitch: v })} />
-        <Slider label="Speed" value={s.speed} min={0.5} max={2.5} step={0.05} format={(v) => `${v.toFixed(2)}×`} onChange={(v) => onChange({ speed: v })} />
+      </Section>
+
+      <Section title="Timing">
+        <p className="text-xs text-muted">Seconds each trip takes on screen. Auto times it by distance. You can also set a single leg from the itinerary.</p>
+        {timingModes.slice(0, showAllModes ? undefined : shownModes).map((m) => {
+          const I = MODE_ICON[m];
+          return (
+            <DurationSlider key={m} icon={<I className="size-3.5 text-ink/60" />} label={`${TRANSPORT[m].label} trips`} value={s.travelTime[m]} range={TRAVEL_SECONDS} autoLabel="Auto"
+              onChange={(sec) => { const next = { ...s.travelTime }; if (sec == null) delete next[m]; else next[m] = sec; onChange({ travelTime: next }); }} />
+          );
+        })}
+        {!showAllModes && shownModes < timingModes.length && <button onClick={() => setShowAllModes(true)} className="text-xs font-semibold text-brand hover:underline">Set times for other transport</button>}
+        <DurationSlider label="Time at each stop" value={s.stopTime} range={STOP_SECONDS} autoLabel="Auto" onChange={(sec) => onChange({ stopTime: sec })} />
+        <Slider label="Overall speed" value={s.speed} min={0.5} max={2.5} step={0.05} format={(v) => `${v.toFixed(2)}×`} onChange={(v) => onChange({ speed: v })} />
+        {s.speed !== 1 && <p className="text-[11px] text-muted">At {s.speed.toFixed(2)}× every time above plays {s.speed > 1 ? "faster" : "slower"}: a 4 s flight lasts {formatSeconds(Math.round((4 / s.speed) * 10) / 10)}.</p>}
+        {durationMs != null && durationMs > 0 && (
+          <div className="flex items-center justify-between rounded-md bg-ink/[0.035] px-3 py-2 text-sm">
+            <span className="text-muted">Video length</span>
+            <span className="font-semibold tabular-nums">{formatSeconds(Math.round(durationMs / 1000))}</span>
+          </div>
+        )}
+        {(Object.keys(s.travelTime).length > 0 || s.stopTime != null) && (
+          <button onClick={() => onChange({ travelTime: {}, stopTime: undefined })} className="text-xs text-muted hover:text-ink">Reset all times to Auto</button>
+        )}
       </Section>
 
       <Section title="Typography">

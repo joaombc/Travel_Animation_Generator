@@ -8,7 +8,7 @@ import { useJourneys } from "@/store/data";
 import { computeStats, formatKm, journeyStartDate, type TravelStats } from "@/lib/stats";
 import { DEFAULT_SETTINGS, applyPreset, withDefaults } from "@/lib/engine/presets";
 import type { AnimationSettings, PresetId } from "@/lib/types";
-import type { BuildOptions } from "@/lib/engine/timeline";
+import { buildTimeline, type BuildOptions } from "@/lib/engine/timeline";
 import type { Aspect } from "@/lib/render/exporter";
 import { MapStage } from "@/components/MapStage";
 import { StylePanel } from "@/components/StylePanel";
@@ -65,6 +65,8 @@ function Recap() {
     [year, stats],
   );
   const recapSettings = useMemo(() => ({ ...settings, introTitle: undefined, introSubtitle: undefined }), [settings]);
+  const modes = useMemo(() => [...new Set(trips.flatMap((t) => t.legs.map((l) => l.mode)))], [trips]);
+  const durationMs = useMemo(() => (styleOpen && trips.length ? buildTimeline(trips, recapSettings, { width: 960, height: 540 }, build).duration : 0), [styleOpen, trips, recapSettings, build]);
 
   if (!loaded) return <div className="grid min-h-dvh place-items-center text-ink/40"><Loader2 className="size-5 animate-spin" /></div>;
 
@@ -161,7 +163,7 @@ function Recap() {
                 <h2 className="font-semibold tracking-tight text-xl">Recap style</h2>
                 <button className="rounded-full p-1.5 hover:bg-ink/[0.07]" onClick={() => setStyleOpen(false)} aria-label="Close"><X className="size-4" /></button>
               </div>
-              <StylePanel settings={settings} onChange={patch} onPreset={preset} showIntroFields={false} />
+              <StylePanel settings={settings} onChange={patch} onPreset={preset} showIntroFields={false} modes={modes} durationMs={durationMs} />
             </motion.div>
           </motion.div>
         )}

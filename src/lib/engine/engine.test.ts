@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { greatCircle, haversineKm } from "../geo/sphere.ts";
 import { buildTimeline, frameAt } from "./timeline.ts";
-import { DEFAULT_SETTINGS } from "./presets.ts";
+import { DEFAULT_SETTINGS, withDefaults } from "./presets.ts";
 import { computeStats } from "../stats.ts";
 import { sampleJourneys } from "../sample.ts";
 
@@ -86,4 +86,40 @@ test("a stop with several photos dwells longer and shows them in order", () => {
   const recap = buildTimeline([withPhotos(10)], settings, size, { mode: "recap" });
   const montage = recap.segments.find((s) => s.kind === "montage");
   assert.ok(montage && montage.kind === "montage" && montage.photos.length === 2);
+});
+
+const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1, `${a} ≈ ${b}`);
+
+test("travel time follows the leg, then the mode setting, then distance", () => {
+  const [j] = sampleJourneys();
+  const size = { width: 1280, height: 720 };
+  const travel = (journey: typeof j, settings = DEFAULT_SETTINGS) =>
+    buildTimeline([journey], settings, size).segments.filter((s) => s.kind === "travel").map((s) => s.t1 - s.t0);
+
+  const auto = travel(j);
+  // Every flight set to 4 s; the ship leg keeps its automatic time.
+  const flights = travel(j, { ...DEFAULT_SETTINGS, travelTime: { plane: 4 } });
+  j.legs.forEach((l, i) => near(flights[i], l.mode === "plane" ? 4000 : auto[i]));
+
+  // One leg's own time wins over the mode setting.
+  const own = { ...j, legs: j.legs.map((l, i) => (i === 0 ? { ...l, durationSec: 9 } : l)) };
+  near(travel(own, { ...DEFAULT_SETTINGS, travelTime: { plane: 4 } })[0], 9000);
+
+  // Speed scales chosen times too, so "fit to length" still works.
+  near(travel(j, { ...DEFAULT_SETTINGS, travelTime: { plane: 4 }, speed: 2 })[0], 2000);
+});
+
+test("stop time sets the dwell, and layovers get 40% of it", () => {
+  const [j] = sampleJourneys();
+  const tl = buildTimeline([j], { ...DEFAULT_SETTINGS, stopTime: 5, showMemories: false }, { width: 1280, height: 720 });
+  for (const s of tl.segments) {
+    if (s.kind !== "dwell") continue;
+    near(s.t1 - s.t0, s.stop.kind === "layover" ? 2000 : 5000);
+  }
+});
+
+test("stored timing values are clamped and junk is dropped", () => {
+  const s = withDefaults({ travelTime: { plane: 999, car: -3, ship: "fast" as unknown as number, nope: 5 } as never, stopTime: Number.NaN });
+  assert.deepEqual(s.travelTime, { plane: 30, car: 0.5 });
+  assert.equal(s.stopTime, undefined);
 });

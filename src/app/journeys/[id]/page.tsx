@@ -13,7 +13,7 @@ import { ExportDialog } from "@/components/ExportDialog";
 import { ShareDialog } from "@/components/ShareDialog";
 import { computeStats, formatKm } from "@/lib/stats";
 import type { Aspect } from "@/lib/render/exporter";
-import type { BuildOptions } from "@/lib/engine/timeline";
+import { buildTimeline, type BuildOptions } from "@/lib/engine/timeline";
 
 export default function Studio({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -70,6 +70,9 @@ export default function Studio({ params }: { params: Promise<{ id: string }> }) 
     () => ({ title: journey?.title, subtitle: journey ? `${journey.year}` : "", stats, outroText: journey?.title }),
     [journey?.title, journey?.year, stats, journey],
   );
+
+  const modes = useMemo(() => [...new Set(journey?.legs.map((l) => l.mode) ?? [])], [journey?.legs]);
+  const durationMs = useMemo(() => (journey ? buildTimeline([journey], journey.settings, { width: 960, height: 540 }, build).duration : 0), [journey, build]);
 
   if (loadError) {
     return (
@@ -141,7 +144,7 @@ export default function Studio({ params }: { params: Promise<{ id: string }> }) 
               {tab === "itinerary" ? (
                 <TimelineEditor onFocus={(s) => stage.current?.flyTo([s.place.lng, s.place.lat], 5)} />
               ) : (
-                <StylePanel settings={journey.settings} onChange={updateSettings} onPreset={applyPreset} />
+                <StylePanel settings={journey.settings} onChange={updateSettings} onPreset={applyPreset} modes={modes} durationMs={durationMs} />
               )}
             </div>
           </motion.aside>

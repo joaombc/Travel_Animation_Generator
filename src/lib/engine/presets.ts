@@ -1,4 +1,5 @@
 import type { AnimationSettings, PresetId } from "../types.ts";
+import { TRANSPORT_MODES } from "../types.ts";
 
 export const DEFAULT_SETTINGS: AnimationSettings = {
   preset: "cinematic",
@@ -10,6 +11,7 @@ export const DEFAULT_SETTINGS: AnimationSettings = {
   camera: "dynamic",
   pitch: 35,
   speed: 1,
+  travelTime: {},
   routeWidth: 3,
   showLabels: true,
   showFlags: true,
@@ -79,8 +81,31 @@ export function applyPreset(current: AnimationSettings, id: PresetId): Animation
   return { ...current, ...(p?.settings ?? {}), preset: id };
 }
 
+/** Travel and stop times users can pick, in seconds at 1× speed. */
+export const TRAVEL_SECONDS = { min: 0.5, max: 30 };
+export const STOP_SECONDS = { min: 0.3, max: 20 };
+
+/** A duration in seconds within range, or undefined when it isn't a usable number. */
+export function clampSeconds(v: unknown, range: { min: number; max: number }): number | undefined {
+  const n = typeof v === "number" ? v : NaN;
+  return Number.isFinite(n) ? Math.round(Math.min(range.max, Math.max(range.min, n)) * 10) / 10 : undefined;
+}
+
+function cleanTravelTime(v: unknown): AnimationSettings["travelTime"] {
+  const out: AnimationSettings["travelTime"] = {};
+  if (v && typeof v === "object")
+    for (const m of TRANSPORT_MODES) {
+      const sec = clampSeconds((v as Record<string, unknown>)[m], TRAVEL_SECONDS);
+      if (sec !== undefined) out[m] = sec;
+    }
+  return out;
+}
+
 export function withDefaults(s: Partial<AnimationSettings> | undefined): AnimationSettings {
-  return { ...DEFAULT_SETTINGS, ...(s ?? {}), music: { ...DEFAULT_SETTINGS.music, ...(s?.music ?? {}) } };
+  const merged = { ...DEFAULT_SETTINGS, ...(s ?? {}), music: { ...DEFAULT_SETTINGS.music, ...(s?.music ?? {}) } };
+  merged.travelTime = cleanTravelTime(s?.travelTime);
+  merged.stopTime = clampSeconds(s?.stopTime, STOP_SECONDS);
+  return merged;
 }
 
 export const ROUTE_COLORS = ["#f5c46b", "#ff6b6b", "#38e1ff", "#7cf29a", "#c792ff", "#ffffff", "#111111", "#ff9f43"];

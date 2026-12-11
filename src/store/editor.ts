@@ -23,6 +23,8 @@ interface EditorState {
   moveStop(from: number, to: number): void;
   updateStop(id: string, patch: Partial<Stop>): void;
   setLegMode(legId: string, mode: TransportMode, customLabel?: string): void;
+  /** Seconds the leg's travel lasts at 1× speed; undefined goes back to the journey setting. */
+  setLegDuration(legId: string, sec: number | undefined): void;
   updateSettings(patch: Partial<AnimationSettings>): void;
   applyPreset(id: PresetId): void;
   selectStop(id: string | null): void;
@@ -146,6 +148,8 @@ export const useEditor = create<EditorState>((set, get) => {
         }),
         true,
       ),
+    setLegDuration: (legId, sec) =>
+      edit((j) => ({ ...j, legs: j.legs.map((l) => (l.id === legId ? { ...l, durationSec: sec } : l)) })),
     updateSettings: (patch) => edit((j) => ({ ...j, settings: { ...j.settings, ...patch } })),
     applyPreset: (id) => edit((j) => ({ ...j, settings: applyPreset(j.settings, id) })),
     selectStop: (id) => set({ selectedStop: id }),
