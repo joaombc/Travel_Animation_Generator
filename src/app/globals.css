@@ -2,75 +2,89 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 @theme {
-  --color-ink: #07090e;
-  --color-panel: #0d1018;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-muted: rgb(255 255 255 / 0.55);
-  --color-gold: #f5c46b;
-  --color-gold-soft: #f5c46b22;
+  --color-canvas: #f4f4f6;
+  --color-ink: #242428;
+  --color-panel: #ffffff;
+  --color-line: #e4e4e9;
+  --color-muted: #6d6d78;
+  --color-brand: #f2541b;
+  --color-brand-hover: #d9440f;
+  --color-brand-soft: #fff1ea;
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Playfair Display", Georgia, serif;
+  --font-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
 body {
-  background: var(--color-ink);
-  color: #f3f4f6;
+  background: var(--color-canvas);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: #f5c46b55;
+  background: #f2541b33;
 }
 
+/* Light floating surface for controls placed over the map. */
 .glass {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.025));
+  background: rgb(255 255 255 / 0.92);
   border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  backdrop-filter: blur(12px);
+}
+
+/* Dark player bar over a playing video. */
+.glass-dark {
+  background: rgb(14 16 22 / 0.78);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  color: #fff;
   backdrop-filter: blur(18px);
 }
 
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+  scrollbar-color: rgb(0 0 0 / 0.18) transparent;
+}
+
+@utility card {
+  @apply rounded-lg border border-line bg-white;
 }
 
 @utility field {
-  @apply w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-gold/60 focus:bg-white/[0.06];
+  @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink outline-none transition placeholder:text-ink/40 focus:border-brand focus:ring-2 focus:ring-brand/15;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-gold text-black hover:bg-[#ffd58a];
+  @apply btn bg-brand text-white hover:bg-brand-hover;
 }
 @utility btn-ghost {
-  @apply btn border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.09];
+  @apply btn border border-line bg-white text-ink hover:border-ink/25 hover:bg-[#fafafb];
+}
+@utility btn-outline-brand {
+  @apply btn border border-brand bg-white text-brand hover:bg-brand-soft;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-white/80;
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1 text-xs text-ink/80;
 }
 
 .maplibregl-ctrl-attrib {
-  background: rgb(0 0 0 / 0.45) !important;
-  color: rgb(255 255 255 / 0.6) !important;
+  background: rgb(255 255 255 / 0.7) !important;
+  color: rgb(0 0 0 / 0.6) !important;
   font-size: 10px;
 }
 .maplibregl-ctrl-attrib a {
-  color: rgb(255 255 255 / 0.75) !important;
-}
-.maplibregl-ctrl-attrib-button {
-  filter: invert(1);
+  color: rgb(0 0 0 / 0.7) !important;
 }
 
 input[type="range"] {
-  accent-color: var(--color-gold);
-}
-input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(1) opacity(0.6);
+  accent-color: var(--color-brand);
 }

@@ -26,21 +26,21 @@ export default function SharedJourney({ params }: { params: Promise<{ shareId: s
     return (
       <div className="grid min-h-dvh place-items-center p-6 text-center">
         <div>
-          <p className="text-white/70">{error}</p>
+          <p className="text-ink/80">{error}</p>
           <Link href="/" className="btn-primary mt-5">Make your own</Link>
         </div>
       </div>
     );
   }
-  if (!journey) return <div className="grid min-h-dvh place-items-center text-white/40"><Loader2 className="size-5 animate-spin" /></div>;
+  if (!journey) return <div className="grid min-h-dvh place-items-center text-ink/40"><Loader2 className="size-5 animate-spin" /></div>;
 
   return (
     <div className="relative h-dvh">
       <MapStage journeys={journeys} settings={journey.settings} build={build} mode={mode} onExit={() => setMode("edit")} />
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
-        <div className="glass pointer-events-auto rounded-2xl px-4 py-3">
-          <h1 className="font-display text-lg leading-tight">{journey.title}</h1>
-          {stats && <p className="text-xs text-white/55">{journey.year} · {journey.stops.length} stops · {stats.countries} countries · {formatKm(stats.distanceKm)}</p>}
+        <div className="glass pointer-events-auto rounded-lg px-4 py-3">
+          <h1 className="font-semibold tracking-tight text-lg leading-tight">{journey.title}</h1>
+          {stats && <p className="text-xs text-muted">{journey.year} · {journey.stops.length} stops · {stats.countries} countries · {formatKm(stats.distanceKm)}</p>}
         </div>
         <div className="pointer-events-auto flex gap-2">
           {mode === "edit" ? (
@@ -48,7 +48,7 @@ export default function SharedJourney({ params }: { params: Promise<{ shareId: s
           ) : (
             <button className="btn-ghost glass" onClick={() => setMode("edit")}><MapIcon className="size-4" /> Explore map</button>
           )}
-          <Link href="/" className="btn-ghost glass hidden sm:inline-flex"><Compass className="size-4 text-gold" /> Make yours</Link>
+          <Link href="/" className="btn-ghost glass hidden sm:inline-flex"><Compass className="size-4 text-brand" /> Make yours</Link>
         </div>
       </header>
     </div>

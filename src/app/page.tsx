@@ -1,12 +1,47 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, Loader2, Plus, Sparkles, Wand2 } from "lucide-react";
+import { BarChart3, ChevronRight, Film, Loader2, Plus, Sparkles, Wand2 } from "lucide-react";
 import { useJourneys, useData } from "@/store/data";
 import { api } from "@/lib/api";
-import { computeStats, formatKm } from "@/lib/stats";
-import { JourneyCard, StatTile } from "@/components/JourneyCard";
+import { computeStats, formatKm, journeyStartDate } from "@/lib/stats";
+import { formatDate } from "@/lib/engine/timeline";
+import type { Journey } from "@/lib/types";
+import { Avatar, JourneyFeedItem, displayName } from "@/components/JourneyCard";
+
+const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+
+/** Months of `year` in which at least one stop has an arrival or departure date. */
+function travelMonths(journeys: Journey[], year: number) {
+  const set = new Set<number>();
+  for (const j of journeys)
+    for (const s of j.stops)
+      for (const d of [s.arrival, s.departure])
+        if (d && Number(d.slice(0, 4)) === year) set.add(Number(d.slice(5, 7)) - 1);
+  return set;
+}
+
+function RowLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="flex items-center justify-between border-t border-line px-5 py-4 text-[15px] hover:text-brand">
+      {children}
+      <ChevronRight className="size-5 text-ink/60" />
+    </Link>
+  );
+}
+
+function SideCard({ icon, title, children, link }: { icon: React.ReactNode; title: string; children: React.ReactNode; link?: [string, string] }) {
+  return (
+    <div className="flex gap-4 border-b border-line py-6 first:pt-0">
+      <span className="grid size-12 shrink-0 place-items-center rounded-full border border-line bg-white text-ink">{icon}</span>
+      <div className="min-w-0">
+        <h3 className="text-[17px] font-semibold">{title}</h3>
+        <div className="mt-1.5 text-[13px] leading-snug text-ink/80">{children}</div>
+        {link && <Link href={link[0]} className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">{link[1]}</Link>}
+      </div>
+    </div>
+  );
+}
 
 export default function Dashboard() {
   const { journeys, loaded, error, user } = useJourneys();
@@ -15,6 +50,9 @@ export default function Dashboard() {
   const years = [...new Set(journeys.map((j) => j.year))].sort((a, b) => b - a);
   const latestYear = years[0] ?? new Date().getFullYear();
   const yearStats = useMemo(() => computeStats(journeys.filter((j) => j.year === latestYear)), [journeys, latestYear]);
+  const months = useMemo(() => travelMonths(journeys, latestYear), [journeys, latestYear]);
+  const feed = useMemo(() => [...journeys].sort((a, b) => journeyStartDate(b).localeCompare(journeyStartDate(a)) || b.updatedAt.localeCompare(a.updatedAt)), [journeys]);
+  const latest = feed[0];
 
   const seed = async () => {
     setSeeding(true);
@@ -25,62 +63,115 @@ export default function Dashboard() {
       setSeeding(false);
     }
   };
+  const duplicate = async (id: string) => {
+    const { journey } = await api.duplicateJourney(id);
+    useData.getState().upsert(journey);
+  };
+  const remove = async (j: Journey) => {
+    if (!confirm(`Delete “${j.title}”? You can’t undo this.`)) return;
+    await api.deleteJourney(j.id);
+    useData.getState().remove(j.id);
+  };
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 md:px-10 md:py-12">
-      <motion.header initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-[radial-gradient(ellipse_at_top_right,#1b2a4a_0%,#0a0d14_55%)] p-7 md:p-10">
-        <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-gold/10 blur-3xl" />
-        <p className="text-xs uppercase tracking-[0.25em] text-gold">{user?.name ? `Welcome back, ${user.name}` : "Wayline"}</p>
-        <h1 className="mt-3 max-w-xl font-display text-4xl leading-tight text-white md:text-5xl">Map every trip and play it back on a 3D globe.</h1>
-        <p className="mt-3 max-w-lg text-sm text-white/60">Add the places you’ve been and how you traveled between them. Press play to watch the route, then export an MP4 for Reels, TikTok or YouTube.</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/journeys/new" className="btn-primary h-11 px-5"><Plus className="size-4" /> Create a journey</Link>
-          <Link href="/recap" className="btn-ghost h-11 px-5"><Sparkles className="size-4 text-gold" /> My {latestYear} recap</Link>
+    <div className="mx-auto grid max-w-[1240px] gap-6 px-4 py-6 md:px-6 lg:grid-cols-[300px_minmax(0,1fr)_290px]">
+      {/* Profile column */}
+      <aside className="order-2 space-y-4 lg:order-none lg:sticky lg:top-[84px] lg:self-start">
+        <div className="card overflow-hidden">
+          <div className="flex flex-col items-center px-5 pt-6 text-center">
+            <Avatar user={user} size={64} />
+            <h1 className="mt-3 text-2xl font-semibold leading-tight">{displayName(user)}</h1>
+            {user?.isGuest !== false && <Link href="/settings" className="mt-1 text-xs font-semibold text-brand hover:underline">Create an account</Link>}
+          </div>
+          <div className="mt-5 grid grid-cols-3 px-3 text-center">
+            {([["Journeys", journeys.length], ["Countries", stats.countries], ["Cities", stats.cities]] as const).map(([label, v], i) => (
+              <div key={label} className={i ? "border-l border-line" : ""}>
+                <div className="text-xs text-muted">{label}</div>
+                <div className="text-xl">{v}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mx-5 mt-5 border-t border-line py-4">
+            <div className="text-xs text-muted">Latest journey</div>
+            {latest ? (
+              <Link href={`/journeys/${latest.id}`} className="mt-1 block truncate text-sm hover:text-brand">
+                <b className="font-semibold">{latest.title}</b>
+                {latest.stops.some((s) => s.arrival) && ` • ${formatDate(journeyStartDate(latest))}`}
+              </Link>
+            ) : <div className="mt-1 text-sm">None yet</div>}
+          </div>
+          <div className="mx-5 border-t border-line py-4">
+            <div className="text-xs text-muted">Your {latestYear} on the road</div>
+            <div className="mt-2.5 grid grid-cols-12 gap-1">
+              {MONTHS.map((m, i) => (
+                <div key={i} className="flex flex-col items-center gap-1">
+                  <span className="text-[10px] text-muted">{m}</span>
+                  <span className={`size-4 rounded-full ${months.has(i) ? "bg-brand" : "bg-ink/[0.07]"}`} title={months.has(i) ? "Traveled" : "No travel"} />
+                </div>
+              ))}
+            </div>
+            <div className="mt-2 text-xs text-muted">{months.size} {months.size === 1 ? "month" : "months"} with travel</div>
+          </div>
+          <RowLink href="/stats">Your statistics</RowLink>
         </div>
-      </motion.header>
+        <div className="card">
+          <div className="px-5 py-4">
+            <div className="text-xs text-muted">All time</div>
+            <div className="mt-1 text-2xl font-light tabular-nums">{formatKm(stats.distanceKm)}</div>
+            <div className="text-xs text-muted">{(stats.distanceKm / 40075).toFixed(1)}× around the Earth · {stats.flights} flights</div>
+          </div>
+          <RowLink href="/journeys">All journeys</RowLink>
+        </div>
+      </aside>
 
-      {error && <div className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">{error}</div>}
-
-      {!loaded ? (
-        <div className="mt-12 flex justify-center text-white/40"><Loader2 className="size-5 animate-spin" /></div>
-      ) : journeys.length === 0 ? (
-        <div className="mt-8 rounded-3xl border border-dashed border-white/10 p-10 text-center">
-          <h2 className="font-display text-2xl">No journeys yet</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-white/55">Create a journey, or load three sample trips: Brasília to Macau, a summer in Europe and a road trip through the Andes.</p>
-          <div className="mt-5 flex justify-center gap-3">
-            <Link href="/journeys/new" className="btn-primary"><Plus className="size-4" /> New journey</Link>
-            <button className="btn-ghost" onClick={seed} disabled={seeding}>{seeding ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />} Load sample journeys</button>
+      {/* Feed */}
+      <section className="min-w-0 space-y-4">
+        {error && <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+        <div className="card flex items-center gap-5 p-5">
+          <span className="grid size-16 shrink-0 place-items-center rounded-full border-2 border-brand/20 text-brand"><Film className="size-7" /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xl font-semibold">Your {latestYear} recap is ready</h2>
+            <p className="mt-1 text-sm text-ink/80">{yearStats.cities} cities, {yearStats.countries} countries and {formatKm(yearStats.distanceKm)} in one video.</p>
+            <Link href="/recap" className="btn-primary mt-3 h-8 px-3 text-[13px]">Watch the recap</Link>
           </div>
         </div>
-      ) : (
-        <>
-          <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-            <StatTile label="Countries" value={stats.countries} sub={`${stats.continents} continents`} accent />
-            <StatTile label="Cities" value={stats.cities} sub={`${stats.trips} trips`} />
-            <StatTile label="Distance" value={formatKm(stats.distanceKm)} sub={`${(stats.distanceKm / 40075).toFixed(1)}× around the Earth`} />
-            <StatTile label="Flights" value={stats.flights} sub={stats.favoriteMode ? `Mostly by ${stats.favoriteMode}` : undefined} />
-          </section>
 
-          <Link href="/recap" className="group mt-6 flex items-center justify-between overflow-hidden rounded-3xl border border-gold/20 bg-gradient-to-r from-gold/[0.12] via-[#e0873a]/[0.06] to-transparent p-6 transition hover:border-gold/40">
-            <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-gold">Annual recap</p>
-              <h2 className="mt-1 font-display text-2xl">Your {latestYear} in travel is ready</h2>
-              <p className="mt-1 text-sm text-white/55">Watch {yearStats.cities} cities, {yearStats.countries} countries and {formatKm(yearStats.distanceKm)} in one video.</p>
+        {!loaded ? (
+          <div className="flex justify-center py-12 text-muted"><Loader2 className="size-5 animate-spin" /></div>
+        ) : feed.length === 0 ? (
+          <div className="card p-10 text-center">
+            <h2 className="text-2xl font-semibold">No journeys yet</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted">Create a journey, or load three sample trips: Brasília to Macau, a summer in Europe and a road trip through the Andes.</p>
+            <div className="mt-5 flex justify-center gap-3">
+              <Link href="/journeys/new" className="btn-primary"><Plus className="size-4" /> New journey</Link>
+              <button className="btn-ghost" onClick={seed} disabled={seeding}>{seeding ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />} Load sample journeys</button>
             </div>
-            <ArrowRight className="size-6 shrink-0 text-gold transition group-hover:translate-x-1" />
-          </Link>
+          </div>
+        ) : (
+          feed.map((j) => <JourneyFeedItem key={j.id} journey={j} user={user} onDuplicate={() => duplicate(j.id)} onDelete={() => remove(j)} />)
+        )}
+      </section>
 
-          <section className="mt-10">
-            <div className="mb-4 flex items-end justify-between">
-              <h2 className="font-display text-2xl">Recent journeys</h2>
-              <Link href="/journeys" className="text-sm text-white/50 hover:text-white">See all →</Link>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[...journeys].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 6).map((j, i) => <JourneyCard key={j.id} journey={j} index={i} />)}
-            </div>
-          </section>
-        </>
-      )}
+      {/* Right column */}
+      <aside className="hidden lg:block lg:sticky lg:top-[84px] lg:self-start">
+        <SideCard icon={<Sparkles className="size-5" />} title="Annual recap" link={["/recap", "Open your recap"]}>
+          Play every {latestYear} trip in one video, then compare the year with the ones before it.
+        </SideCard>
+        <SideCard icon={<BarChart3 className="size-5" />} title="Statistics" link={["/stats", "View statistics"]}>
+          {stats.continents} continents, {stats.internationalTrips} international trips{stats.favoriteMode ? ` and mostly by ${stats.favoriteMode}` : ""}.
+        </SideCard>
+        {journeys.length > 0 && journeys.length < 3 && (
+          <SideCard icon={<Wand2 className="size-5" />} title="Sample trips" >
+            <button className="font-semibold text-brand hover:underline" onClick={seed} disabled={seeding}>Load three sample journeys</button> to see more styles of trip.
+          </SideCard>
+        )}
+        <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink/80">
+          <Link href="/settings" className="hover:underline">Account</Link>
+          <Link href="/settings" className="hover:underline">Data sources</Link>
+          <Link href="/journeys/new" className="hover:underline">New journey</Link>
+          <Link href="/recap" className="hover:underline">Export a video</Link>
+        </div>
+      </aside>
     </div>
   );
 }

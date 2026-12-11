@@ -20,8 +20,8 @@ export default function NewJourney() {
       .catch((e) => setError(e.message));
   }, [router]);
   return (
-    <div className="grid min-h-dvh place-items-center text-sm text-white/60">
-      {error ? <p className="text-red-300">{error}</p> : <span className="flex items-center gap-3"><span className="size-4 animate-spin rounded-full border-2 border-white/15 border-t-gold" /> Creating your journey…</span>}
+    <div className="grid min-h-dvh place-items-center text-sm text-muted">
+      {error ? <p className="text-red-300">{error}</p> : <span className="flex items-center gap-3"><span className="size-4 animate-spin rounded-full border-2 border-line border-t-brand" /> Creating your journey…</span>}
     </div>
   );
 }

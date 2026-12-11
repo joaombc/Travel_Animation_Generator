@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2.5">
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">{title}</h3>
+      <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/40">{title}</h3>
       {children}
     </section>
   );
@@ -17,9 +17,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Segmented<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
-    <div className="flex gap-1 rounded-xl bg-white/[0.04] p-1">
+    <div className="flex gap-1 rounded-xl bg-ink/[0.035] p-1">
       {options.map(([v, label]) => (
-        <button key={v} onClick={() => onChange(v)} className={`flex-1 rounded-lg px-2 py-1.5 text-xs transition ${value === v ? "bg-white/12 bg-white/10 text-white shadow" : "text-white/50 hover:text-white"}`}>
+        <button key={v} onClick={() => onChange(v)} className={`flex-1 rounded-lg px-2 py-1.5 text-xs transition ${value === v ? "bg-ink/[0.07] bg-ink/[0.07] text-ink shadow" : "text-muted hover:text-ink"}`}>
           {label}
         </button>
       ))}
@@ -29,13 +29,13 @@ function Segmented<T extends string>({ value, options, onChange }: { value: T; o
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between py-1 text-sm text-white/80">
+    <label className="flex cursor-pointer items-center justify-between py-1 text-sm text-ink/80">
       {label}
       <button
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative h-5 w-9 rounded-full transition ${checked ? "bg-gold" : "bg-white/15"}`}
+        className={`relative h-5 w-9 rounded-full transition ${checked ? "bg-brand" : "bg-ink/10"}`}
       >
         <span className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-all ${checked ? "left-[18px]" : "left-0.5"}`} />
       </button>
@@ -45,9 +45,9 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 
 function Slider({ label, value, min, max, step, format, onChange }: { label: string; value: number; min: number; max: number; step: number; format: (v: number) => string; onChange: (v: number) => void }) {
   return (
-    <label className="block text-sm text-white/80">
+    <label className="block text-sm text-ink/80">
       <span className="flex justify-between">
-        {label} <span className="font-mono text-xs text-white/50">{format(value)}</span>
+        {label} <span className="font-mono text-xs text-muted">{format(value)}</span>
       </span>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-1.5 w-full" />
     </label>
@@ -93,7 +93,7 @@ export function StylePanel({ settings, onChange, onPreset, showIntroFields = tru
             <button
               key={p.id}
               onClick={() => onPreset(p.id)}
-              className={`group relative overflow-hidden rounded-xl border p-3 text-left transition ${s.preset === p.id ? "border-gold/60 bg-gold/[0.06]" : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}
+              className={`group relative overflow-hidden rounded-xl border p-3 text-left transition ${s.preset === p.id ? "border-brand/60 bg-brand/[0.06]" : "border-line bg-white hover:border-ink/20"}`}
             >
               <div className="mb-2 h-10 rounded-lg" style={{ background: `radial-gradient(circle at 70% 30%, ${p.swatch[1]}55, transparent 60%), ${p.swatch[0]}` }}>
                 <svg viewBox="0 0 100 40" className="h-full w-full">
@@ -102,9 +102,9 @@ export function StylePanel({ settings, onChange, onPreset, showIntroFields = tru
                   <circle cx="92" cy="18" r="2.5" fill={p.swatch[1]} />
                 </svg>
               </div>
-              <div className="text-sm font-medium text-white">{p.name}</div>
-              <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-white/45">{p.tagline}</div>
-              {s.preset === p.id && <Check className="absolute right-2 top-2 size-4 text-gold" />}
+              <div className="text-sm font-medium text-ink">{p.name}</div>
+              <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-ink/40">{p.tagline}</div>
+              {s.preset === p.id && <Check className="absolute right-2 top-2 size-4 text-brand" />}
             </button>
           ))}
         </div>
@@ -113,7 +113,7 @@ export function StylePanel({ settings, onChange, onPreset, showIntroFields = tru
       <Section title="Map">
         <div className="grid grid-cols-5 gap-1.5">
           {(Object.keys(MAP_STYLES) as MapStyleId[]).map((id) => (
-            <button key={id} onClick={() => onChange({ mapStyle: id })} className={`rounded-lg border px-1 py-2 text-[11px] transition ${s.mapStyle === id ? "border-gold/60 bg-gold/10 text-gold" : "border-white/10 text-white/60 hover:text-white"}`}>
+            <button key={id} onClick={() => onChange({ mapStyle: id })} className={`rounded-lg border px-1 py-2 text-[11px] transition ${s.mapStyle === id ? "border-brand/60 bg-brand/10 text-brand" : "border-line text-muted hover:text-ink"}`}>
               {MAP_STYLES[id].name}
             </button>
           ))}
@@ -125,7 +125,7 @@ export function StylePanel({ settings, onChange, onPreset, showIntroFields = tru
           {ROUTE_COLORS.map((c) => (
             <button key={c} onClick={() => onChange({ routeColor: c })} className={`size-7 rounded-full border-2 transition ${s.routeColor === c ? "border-white scale-110" : "border-transparent"}`} style={{ background: c }} aria-label={`Route colour ${c}`} />
           ))}
-          <label className="relative size-7 cursor-pointer overflow-hidden rounded-full border border-white/20" title="Custom colour" style={{ background: "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)" }}>
+          <label className="relative size-7 cursor-pointer overflow-hidden rounded-full border border-ink/20" title="Custom colour" style={{ background: "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)" }}>
             <input type="color" value={s.routeColor} onChange={(e) => onChange({ routeColor: e.target.value })} className="absolute inset-0 cursor-pointer opacity-0" />
           </label>
         </div>
@@ -144,7 +144,7 @@ export function StylePanel({ settings, onChange, onPreset, showIntroFields = tru
       </Section>
 
       <Section title="On screen">
-        <div className="divide-y divide-white/5">
+        <div className="divide-y divide-line">
           <Toggle label="City labels" checked={s.showLabels} onChange={(v) => onChange({ showLabels: v })} />
           <Toggle label="Country flags" checked={s.showFlags} onChange={(v) => onChange({ showFlags: v })} />
           <Toggle label="Dates" checked={s.showDates} onChange={(v) => onChange({ showDates: v })} />
@@ -165,7 +165,7 @@ export function StylePanel({ settings, onChange, onPreset, showIntroFields = tru
 
       <Section title="Music">
         <Segmented value={s.music.kind} onChange={(kind) => onChange({ music: { ...s.music, kind } })} options={[["none", "None"], ["ambient", "Ambient"], ["upload", "Your track"]]} />
-        {s.music.kind === "ambient" && <p className="text-[11px] text-white/45">Wayline generates an ambient track that matches your video’s length. You don’t need a license for it.</p>}
+        {s.music.kind === "ambient" && <p className="text-[11px] text-ink/40">Wayline generates an ambient track that matches your video’s length. You don’t need a license for it.</p>}
         {s.music.kind === "upload" && (
           <div className="flex items-center gap-2">
             <button className="btn-ghost h-9 flex-1 justify-start truncate text-xs" onClick={() => musicRef.current?.click()}>
@@ -182,13 +182,13 @@ export function StylePanel({ settings, onChange, onPreset, showIntroFields = tru
       <Section title="Saved presets">
         <div className="space-y-1.5">
           {saved.map((p) => (
-            <div key={p.id} className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-2 py-1.5">
+            <div key={p.id} className="flex items-center gap-2 rounded-lg bg-ink/[0.035] px-2 py-1.5">
               <span className="size-3 rounded-full" style={{ background: p.settings.routeColor }} />
-              <button className="flex-1 truncate text-left text-sm text-white/80 hover:text-white" onClick={() => onChange({ ...p.settings, introTitle: s.introTitle, introSubtitle: s.introSubtitle })}>
+              <button className="flex-1 truncate text-left text-sm text-ink/80 hover:text-ink" onClick={() => onChange({ ...p.settings, introTitle: s.introTitle, introSubtitle: s.introSubtitle })}>
                 {p.name}
               </button>
               <button
-                className="rounded p-1 text-white/30 hover:text-red-300"
+                className="rounded p-1 text-ink/40 hover:text-red-300"
                 onClick={() => api.deletePreset(p.id).then(() => setSaved(saved.filter((x) => x.id !== p.id)))}
                 aria-label={`Delete preset ${p.name}`}
               >

@@ -75,7 +75,7 @@ export default function Studio({ params }: { params: Promise<{ id: string }> }) 
     return (
       <div className="grid min-h-dvh place-items-center p-6 text-center">
         <div>
-          <p className="text-white/70">{loadError}</p>
+          <p className="text-ink/80">{loadError}</p>
           <Link href="/journeys" className="btn-ghost mt-4">Back to journeys</Link>
         </div>
       </div>
@@ -83,7 +83,7 @@ export default function Studio({ params }: { params: Promise<{ id: string }> }) 
   }
   if (!journey || journey.id !== id) {
     return (
-      <div className="grid min-h-dvh place-items-center text-sm text-white/50">
+      <div className="grid min-h-dvh place-items-center text-sm text-muted">
         <span className="flex items-center gap-3"><Loader2 className="size-4 animate-spin" /> Opening studio…</span>
       </div>
     );
@@ -101,37 +101,37 @@ export default function Studio({ params }: { params: Promise<{ id: string }> }) 
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: -40, opacity: 0 }}
             transition={{ type: "spring", stiffness: 380, damping: 38 }}
-            className="relative z-10 flex h-[55dvh] w-full shrink-0 flex-col border-t border-white/[0.06] bg-panel md:h-full md:w-[400px] md:border-r md:border-t-0"
+            className="relative z-10 flex h-[55dvh] w-full shrink-0 flex-col border-t border-line bg-panel md:h-full md:w-[400px] md:border-r md:border-t-0"
           >
-            <header className="space-y-3 border-b border-white/[0.06] p-4">
+            <header className="space-y-3 border-b border-line p-4">
               <div className="flex items-center gap-2">
-                <Link href="/journeys" className="rounded-full p-1.5 text-white/50 hover:bg-white/10 hover:text-white" aria-label="Back to journeys"><ArrowLeft className="size-4" /></Link>
+                <Link href="/journeys" className="rounded-full p-1.5 text-muted hover:bg-ink/[0.07] hover:text-ink" aria-label="Back to journeys"><ArrowLeft className="size-4" /></Link>
                 <input
                   value={journey.title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="min-w-0 flex-1 bg-transparent font-display text-xl text-white outline-none placeholder:text-white/30"
+                  className="min-w-0 flex-1 bg-transparent font-semibold tracking-tight text-xl text-ink outline-none placeholder:text-ink/40"
                   placeholder="Name your journey"
                   maxLength={120}
                   aria-label="Journey title"
                 />
-                <span className="flex items-center gap-1 text-[11px] text-white/40" aria-live="polite">
+                <span className="flex items-center gap-1 text-[11px] text-ink/40" aria-live="polite">
                   {save === "saving" && <><Loader2 className="size-3 animate-spin" /> Saving</>}
                   {save === "saved" && <><Check className="size-3 text-emerald-400" /> Saved</>}
                   {save === "error" && <span className="flex items-center gap-1 text-red-300" title={saveError}><CloudOff className="size-3" /> Not saved</span>}
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-xs text-white/50">
+              <div className="flex items-center gap-2 text-xs text-muted">
                 <label className="flex items-center gap-1.5">
                   Year
-                  <input type="number" min={1950} max={2100} value={journey.year} onChange={(e) => setYear(Number(e.target.value) || journey.year)} className="w-16 rounded-md bg-white/[0.05] px-1.5 py-0.5 text-white outline-none" />
+                  <input type="number" min={1950} max={2100} value={journey.year} onChange={(e) => setYear(Number(e.target.value) || journey.year)} className="w-16 rounded-md bg-ink/[0.035] px-1.5 py-0.5 text-ink outline-none" />
                 </label>
                 {stats && journey.stops.length > 1 && (
                   <span className="truncate">· {journey.stops.length} stops · {formatKm(stats.distanceKm)} · {stats.countries} {stats.countries === 1 ? "country" : "countries"}</span>
                 )}
               </div>
-              <div className="flex gap-1 rounded-xl bg-white/[0.04] p-1" role="tablist">
+              <div className="flex gap-1 rounded-xl bg-ink/[0.035] p-1" role="tablist">
                 {([["itinerary", "Itinerary", MapIcon], ["style", "Style", Palette]] as const).map(([k, label, Icon]) => (
-                  <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs transition ${tab === k ? "bg-white/10 text-white" : "text-white/50 hover:text-white"}`}>
+                  <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs transition ${tab === k ? "bg-ink/[0.07] text-ink" : "text-muted hover:text-ink"}`}>
                     <Icon className="size-3.5" /> {label}
                   </button>
                 ))}
@@ -167,7 +167,7 @@ export default function Studio({ params }: { params: Promise<{ id: string }> }) 
           {playing && (
             <div className="glass pointer-events-auto mr-auto flex gap-0.5 rounded-full p-1 text-xs">
               {(["fill", "16:9", "9:16", "1:1"] as const).map((a) => (
-                <button key={a} onClick={() => setAspect(a)} className={`rounded-full px-3 py-1 transition ${aspect === a ? "bg-white/15 text-white" : "text-white/55 hover:text-white"}`}>
+                <button key={a} onClick={() => setAspect(a)} className={`rounded-full px-3 py-1 transition ${aspect === a ? "bg-ink/10 text-ink" : "text-muted hover:text-ink"}`}>
                   {a === "fill" ? "Fill" : a}
                 </button>
               ))}

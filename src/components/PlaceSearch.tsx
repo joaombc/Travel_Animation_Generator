@@ -61,7 +61,7 @@ export function PlaceSearch({ onPick, placeholder = "Add a city, airport or plac
   return (
     <div className="relative">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/40" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink/40" />
         <input
           ref={inputRef}
           autoFocus={autoFocus}
@@ -85,11 +85,11 @@ export function PlaceSearch({ onPick, placeholder = "Add a city, airport or plac
           aria-controls="place-results"
           aria-autocomplete="list"
         />
-        {loading && <Loader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-white/40" />}
+        {loading && <Loader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-ink/40" />}
       </div>
       {open && q.trim().length >= 2 && (
-        <div id="place-results" role="listbox" className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-white/10 bg-[#11141c]/98 shadow-2xl backdrop-blur">
-          {results.length === 0 && !loading && <div className="px-4 py-3 text-sm text-white/50">{error ?? "No places found."}</div>}
+        <div id="place-results" role="listbox" className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-line bg-white shadow-2xl backdrop-blur">
+          {results.length === 0 && !loading && <div className="px-4 py-3 text-sm text-muted">{error ?? "No places found."}</div>}
           {results.map((p, i) => {
             const Icon = KIND_ICON[p.kind ?? "place"] ?? MapPin;
             return (
@@ -100,19 +100,19 @@ export function PlaceSearch({ onPick, placeholder = "Add a city, airport or plac
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setHi(i)}
                 onClick={() => pick(p)}
-                className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition ${i === hi ? "bg-white/[0.07]" : ""}`}
+                className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition ${i === hi ? "bg-ink/[0.06]" : ""}`}
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/[0.06] text-white/70"><Icon className="size-4" /></span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ink/[0.06] text-ink/80"><Icon className="size-4" /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-white">{p.name}</span>
-                  <span className="block truncate text-xs text-white/50">{[p.region, p.country].filter(Boolean).join(", ")}</span>
+                  <span className="block truncate font-medium text-ink">{p.name}</span>
+                  <span className="block truncate text-xs text-muted">{[p.region, p.country].filter(Boolean).join(", ")}</span>
                 </span>
                 <span className="text-lg leading-none">{flagEmoji(p.countryCode)}</span>
               </button>
             );
           })}
           {offline && (
-            <div className="flex items-center gap-2 border-t border-white/5 px-3 py-2 text-[11px] text-white/45">
+            <div className="flex items-center gap-2 border-t border-line px-3 py-2 text-[11px] text-ink/40">
               <WifiOff className="size-3" /> Search is down. Showing places from the built-in list.
             </div>
           )}

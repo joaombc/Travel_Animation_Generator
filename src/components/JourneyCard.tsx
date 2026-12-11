@@ -1,117 +1,150 @@
 "use client";
 import Link from "next/link";
-import { useId, useMemo } from "react";
-import { motion } from "framer-motion";
-import { Copy, Globe, MoreHorizontal, Trash2 } from "lucide-react";
-import { useState } from "react";
-import type { Journey, LngLat } from "@/lib/types";
-import { localRoute } from "@/lib/transport";
-import { unwrapLngs } from "@/lib/geo/sphere";
+import { useMemo, useState } from "react";
+import { ChevronDown, Copy, Globe, Pencil, Play, Trash2 } from "lucide-react";
+import type { Journey, UserInfo } from "@/lib/types";
 import { flagEmoji } from "@/lib/geo/countries";
 import { computeStats, formatKm, journeyStartDate } from "@/lib/stats";
 import { formatDate } from "@/lib/engine/timeline";
+import { StaticMap } from "./StaticMap";
+import { MODE_ICON } from "./modeIcons";
 
-/** Equirectangular thumbnail of a journey's routes, unwrapped so date-line crossings stay continuous. */
-export function MiniRoute({ journey, color = "#f5c46b", className = "" }: { journey: Journey; color?: string; className?: string }) {
-  const { paths, dots, box } = useMemo(() => {
-    const lines: LngLat[][] = journey.legs.map((leg, i) => {
-      if (leg.route?.coords?.length) return leg.route.coords;
-      const a = journey.stops[i]?.place, b = journey.stops[i + 1]?.place;
-      return a && b ? localRoute(leg.mode, [a.lng, a.lat], [b.lng, b.lat]).coords : [];
-    });
-    // Unwrap all legs into one continuous longitude frame.
-    const flat = unwrapLngs(lines.flat());
-    let k = 0;
-    const un = lines.map((l) => l.map(() => flat[k++]));
-    const all = flat.length ? flat : journey.stops.map((s) => [s.place.lng, s.place.lat] as LngLat);
-    if (!all.length) return { paths: [], dots: [], box: [0, 0, 1, 1] };
-    const xs = all.map((p) => p[0]), ys = all.map((p) => -p[1]);
-    let [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    const pad = Math.max(2, (x1 - x0) * 0.12, (y1 - y0) * 0.12);
-    x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
-    // Keep a 16:9 aspect.
-    const w = x1 - x0, h = y1 - y0;
-    if (w / h < 16 / 9) { const nw = (h * 16) / 9; x0 -= (nw - w) / 2; x1 = x0 + nw; } else { const nh = (w * 9) / 16; y0 -= (nh - h) / 2; y1 = y0 + nh; }
-    const d = un.map((l) => l.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(2)} ${(-p[1]).toFixed(2)}`).join(""));
-    const stopPts: LngLat[] = [];
-    un.forEach((l, i) => { if (l.length) { if (i === 0) stopPts.push(l[0]); stopPts.push(l[l.length - 1]); } });
-    if (!stopPts.length && all[0]) stopPts.push(all[0]);
-    return { paths: d, dots: stopPts, box: [x0, y0, x1 - x0, y1 - y0] };
-  }, [journey]);
-  const sw = box[2] / 220;
-  const gid = useId().replace(/:/g, "");
+export function displayName(user: UserInfo | null | undefined) {
+  if (!user || user.isGuest) return "Guest traveler";
+  return user.name || user.email?.split("@")[0] || "Traveler";
+}
+
+export function Avatar({ user, size = 40 }: { user: UserInfo | null | undefined; size?: number }) {
+  const name = displayName(user);
+  const initials = name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
   return (
-    <svg viewBox={box.join(" ")} className={className} preserveAspectRatio="xMidYMid slice" aria-hidden>
-      <defs>
-        <pattern id={gid} width="10" height="10" patternUnits="userSpaceOnUse">
-          <path d="M10 0H0V10" fill="none" stroke="white" strokeOpacity="0.05" strokeWidth={sw * 0.6} />
-        </pattern>
-      </defs>
-      <rect x={box[0]} y={box[1]} width={box[2]} height={box[3]} fill={`url(#${gid})`} />
-      {paths.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke={color} strokeWidth={sw * 2.2} strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 ${sw * 3}px ${color})` }} />
-      ))}
-      {dots.map((p, i) => (
-        <circle key={i} cx={p[0]} cy={-p[1]} r={sw * 3.2} fill="#fff" />
-      ))}
-    </svg>
+    <span className="grid shrink-0 place-items-center rounded-full bg-brand font-semibold text-white ring-2 ring-white" style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden>
+      {initials || "W"}
+    </span>
   );
 }
 
-export function JourneyCard({ journey, onDuplicate, onDelete, index = 0 }: { journey: Journey; onDuplicate?: () => void; onDelete?: () => void; index?: number }) {
-  const stats = useMemo(() => computeStats([journey]), [journey]);
-  const [menu, setMenu] = useState(false);
-  const flags = [...new Set(journey.stops.map((s) => s.place.countryCode).filter(Boolean))].slice(0, 6);
-  const first = journey.stops[0]?.place.name, last = journey.stops[journey.stops.length - 1]?.place.name;
+function routeLine(j: Journey) {
+  const first = j.stops[0]?.place.name, last = j.stops[j.stops.length - 1]?.place.name;
+  if (!first) return "No destinations yet";
+  return first && last && first !== last ? `${first} → ${last}` : first;
+}
+
+function mainMode(j: Journey) {
+  return computeStats([j]).favoriteMode ?? "plane";
+}
+
+function ActionsMenu({ onDuplicate, onDelete }: { onDuplicate?: () => void; onDelete?: () => void }) {
+  const [open, setOpen] = useState(false);
+  if (!onDuplicate && !onDelete) return null;
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }} className="group relative">
-      <Link href={`/journeys/${journey.id}`} className="block overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.05] to-white/[0.02] transition hover:-translate-y-0.5 hover:border-white/15 hover:shadow-[0_20px_60px_-20px_rgba(245,196,107,0.25)]">
-        <div className="relative aspect-[16/9] bg-[radial-gradient(ellipse_at_center,#132036,#070a12)]">
-          {journey.stops.length ? <MiniRoute journey={journey} color={journey.settings.routeColor === "#111111" ? "#f5c46b" : journey.settings.routeColor} className="absolute inset-0 h-full w-full" /> : (
-            <div className="grid h-full place-items-center text-xs text-white/30">No destinations yet</div>
-          )}
-          <div className="absolute left-3 top-3 flex gap-1 text-base">{flags.map((c) => <span key={c}>{flagEmoji(c)}</span>)}</div>
-          {journey.isPublic && <span className="chip absolute right-3 top-3 bg-black/40"><Globe className="size-3" /> Public</span>}
-        </div>
-        <div className="p-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="truncate font-display text-lg text-white">{journey.title}</h3>
-            <span className="shrink-0 text-xs text-white/40">{journey.year}</span>
-          </div>
-          <p className="mt-0.5 truncate text-xs text-white/50">
-            {first && last && first !== last ? `${first} → ${last}` : first ?? "Empty journey"}
-            {journey.stops.some((s) => s.arrival) && ` · ${formatDate(journeyStartDate(journey))}`}
-          </p>
-          <div className="mt-3 flex gap-4 text-[11px] text-white/55">
-            <span><b className="font-semibold text-white">{journey.stops.length}</b> stops</span>
-            <span><b className="font-semibold text-white">{stats.countries}</b> countries</span>
-            <span><b className="font-semibold text-white">{formatKm(stats.distanceKm)}</b></span>
-          </div>
-        </div>
-      </Link>
-      {(onDuplicate || onDelete) && (
-        <div className="absolute bottom-3 right-3">
-          <button onClick={() => setMenu(!menu)} onBlur={() => setTimeout(() => setMenu(false), 150)} className="rounded-full p-1.5 text-white/40 opacity-0 transition hover:bg-white/10 hover:text-white group-hover:opacity-100 focus:opacity-100" aria-label="Journey actions">
-            <MoreHorizontal className="size-4" />
-          </button>
-          {menu && (
-            <div className="absolute bottom-full right-0 z-10 mb-1 w-40 overflow-hidden rounded-xl border border-white/10 bg-[#141823] py-1 text-sm shadow-xl">
-              {onDuplicate && <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setMenu(false); onDuplicate(); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-white/80 hover:bg-white/5"><Copy className="size-3.5" /> Duplicate</button>}
-              {onDelete && <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setMenu(false); onDelete(); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-red-300 hover:bg-red-500/10"><Trash2 className="size-3.5" /> Delete</button>}
-            </div>
-          )}
+    <div className="relative">
+      <button onClick={() => setOpen(!open)} onBlur={() => setTimeout(() => setOpen(false), 150)} className="rounded p-1 text-ink/60 hover:bg-ink/[0.05] hover:text-ink" aria-label="Journey actions">
+        <ChevronDown className="size-5" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full z-20 mt-1 w-40 overflow-hidden rounded-md border border-line bg-white py-1 text-sm shadow-lg">
+          {onDuplicate && <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setOpen(false); onDuplicate(); }} className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-ink/[0.04]"><Copy className="size-3.5" /> Duplicate</button>}
+          {onDelete && <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setOpen(false); onDelete(); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-red-600 hover:bg-red-50"><Trash2 className="size-3.5" /> Delete</button>}
         </div>
       )}
-    </motion.div>
+    </div>
+  );
+}
+
+function StatRow({ items }: { items: [string, string | number][] }) {
+  return (
+    <div className="flex">
+      {items.map(([label, value], i) => (
+        <div key={label} className={`min-w-0 pr-5 ${i ? "border-l border-line pl-5" : ""}`}>
+          <div className="text-[13px] text-muted">{label}</div>
+          <div className="mt-0.5 text-2xl font-light tabular-nums text-ink">{value}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A journey shown as an activity in the dashboard feed. */
+export function JourneyFeedItem({ journey, user, onDuplicate, onDelete }: { journey: Journey; user: UserInfo | null; onDuplicate?: () => void; onDelete?: () => void }) {
+  const stats = useMemo(() => computeStats([journey]), [journey]);
+  const ModeIcon = MODE_ICON[mainMode(journey)];
+  const hasDates = journey.stops.some((s) => s.arrival);
+  const date = hasDates ? formatDate(journeyStartDate(journey)) : String(journey.year);
+  return (
+    <article className="card">
+      <div className="flex gap-4 px-5 pt-5">
+        <div className="flex w-10 flex-col items-center gap-4">
+          <Avatar user={user} />
+          <ModeIcon className="size-6 text-ink" strokeWidth={1.6} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold">{displayName(user)}</div>
+              <div className="truncate text-xs text-muted">{date} · {routeLine(journey)}{journey.isPublic && " · Public"}</div>
+            </div>
+            <ActionsMenu onDuplicate={onDuplicate} onDelete={onDelete} />
+          </div>
+          <Link href={`/journeys/${journey.id}`} className="mt-3 block text-2xl font-semibold tracking-tight hover:text-brand">{journey.title}</Link>
+          <div className="mt-3">
+            <StatRow items={[["Distance", formatKm(stats.distanceKm)], ["Countries", stats.countries], ["Cities", stats.cities], ...(stats.travelDays ? [["Days", stats.travelDays] as [string, number]] : [])]} />
+          </div>
+        </div>
+      </div>
+      <Link href={`/journeys/${journey.id}`} className="group relative mx-5 mt-5 block overflow-hidden rounded-sm">
+        <StaticMap journey={journey} className="w-full" />
+        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-white px-2.5 py-1.5 text-xs font-semibold shadow transition group-hover:text-brand">
+          <Play className="size-3.5" fill="currentColor" /> Open in studio
+        </span>
+      </Link>
+      <div className="flex items-center justify-between px-5 py-3">
+        <div className="flex gap-1 text-base">{[...new Set(journey.stops.map((s) => s.place.countryCode).filter(Boolean))].slice(0, 8).map((c) => <span key={c} title={c}>{flagEmoji(c!)}</span>)}</div>
+        <div className="flex gap-2">
+          <Link href={`/journeys/${journey.id}`} className="grid size-9 place-items-center rounded border border-line text-ink/70 hover:text-ink" aria-label="Edit journey"><Pencil className="size-4" /></Link>
+          {journey.isPublic && journey.shareId && <Link href={`/share/${journey.shareId}`} className="grid size-9 place-items-center rounded border border-line text-ink/70 hover:text-ink" aria-label="Open public page"><Globe className="size-4" /></Link>}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** A compact journey card for grids. */
+export function JourneyCard({ journey, onDuplicate, onDelete }: { journey: Journey; onDuplicate?: () => void; onDelete?: () => void; index?: number }) {
+  const stats = useMemo(() => computeStats([journey]), [journey]);
+  const ModeIcon = MODE_ICON[mainMode(journey)];
+  return (
+    <article className="card flex flex-col overflow-hidden transition hover:shadow-md">
+      <Link href={`/journeys/${journey.id}`} className="block">
+        <StaticMap journey={journey} className="w-full" />
+      </Link>
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <Link href={`/journeys/${journey.id}`} className="block truncate text-lg font-semibold tracking-tight hover:text-brand">{journey.title}</Link>
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted">
+              <ModeIcon className="size-3.5 shrink-0" /> {routeLine(journey)}
+            </p>
+          </div>
+          <ActionsMenu onDuplicate={onDuplicate} onDelete={onDelete} />
+        </div>
+        <div className="mt-4 grid grid-cols-3 border-t border-line pt-3 text-xs text-muted">
+          <span><b className="block text-base font-semibold text-ink">{journey.stops.length}</b>stops</span>
+          <span><b className="block text-base font-semibold text-ink">{stats.countries}</b>countries</span>
+          <span><b className="block text-base font-semibold text-ink">{formatKm(stats.distanceKm)}</b>distance</span>
+        </div>
+      </div>
+    </article>
   );
 }
 
 export function StatTile({ label, value, sub, accent }: { label: string; value: string | number; sub?: string; accent?: boolean }) {
   return (
-    <div className={`rounded-2xl border p-4 ${accent ? "border-gold/25 bg-gold/[0.06]" : "border-white/[0.07] bg-white/[0.03]"}`}>
-      <div className="text-[11px] uppercase tracking-[0.14em] text-white/45">{label}</div>
-      <div className={`mt-1.5 font-display text-3xl tabular-nums ${accent ? "text-gold" : "text-white"}`}>{typeof value === "number" ? value.toLocaleString("en-US") : value}</div>
-      {sub && <div className="mt-0.5 text-xs text-white/45">{sub}</div>}
+    <div className="card p-4">
+      <div className="text-[13px] text-muted">{label}</div>
+      <div className={`mt-1 text-3xl font-light tabular-nums ${accent ? "text-brand" : "text-ink"}`}>{typeof value === "number" ? value.toLocaleString("en-US") : value}</div>
+      {sub && <div className="mt-0.5 text-xs text-muted">{sub}</div>}
     </div>
   );
 }
+

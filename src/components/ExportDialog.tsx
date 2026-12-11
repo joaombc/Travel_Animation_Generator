@@ -103,19 +103,19 @@ export function ExportDialog({ open, onClose, journeys, settings, build, title }
             initial={{ y: 20, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 10, opacity: 0 }}
-            className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[#0c0f16] p-6 shadow-2xl scroll-thin"
+            className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-lg border border-line bg-white p-6 shadow-2xl scroll-thin"
             role="dialog"
             aria-modal="true"
             aria-label="Export video"
           >
-            <button className="absolute right-4 top-4 rounded-full p-1.5 text-white/50 hover:bg-white/10 hover:text-white" onClick={() => { abortRef.current?.abort(); onClose(); }} aria-label="Close">
+            <button className="absolute right-4 top-4 rounded-full p-1.5 text-muted hover:bg-ink/[0.07] hover:text-ink" onClick={() => { abortRef.current?.abort(); onClose(); }} aria-label="Close">
               <X className="size-4" />
             </button>
             <div className="mb-5 flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-xl bg-gold/15 text-gold"><Film className="size-5" /></span>
+              <span className="grid size-10 place-items-center rounded-xl bg-brand/15 text-brand"><Film className="size-5" /></span>
               <div>
-                <h2 className="font-display text-xl text-white">Export video</h2>
-                <p className="text-xs text-white/50">Your browser draws each frame from the same timeline as the preview.</p>
+                <h2 className="font-semibold tracking-tight text-xl text-ink">Export video</h2>
+                <p className="text-xs text-muted">Your browser draws each frame from the same timeline as the preview.</p>
               </div>
             </div>
 
@@ -128,7 +128,7 @@ export function ExportDialog({ open, onClose, journeys, settings, build, title }
             {result ? (
               <div className="space-y-4">
                 <video src={result.url} controls autoPlay className="max-h-[50dvh] w-full rounded-xl bg-black" />
-                <div className="text-xs text-white/50">
+                <div className="text-xs text-muted">
                   {size.width}×{size.height} · {fps} fps · {(result.blob.size / 1e6).toFixed(1)} MB{!result.hasAudio && settings.music.kind !== "none" && audio ? " · audio unsupported in this browser, exported silent" : ""}
                 </div>
                 <div className="flex gap-2">
@@ -140,70 +140,70 @@ export function ExportDialog({ open, onClose, journeys, settings, build, title }
             ) : progress ? (
               <div className="space-y-4 py-4">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2 text-white/80">
-                    <Loader2 className="size-4 animate-spin text-gold" />
+                  <span className="flex items-center gap-2 text-ink/80">
+                    <Loader2 className="size-4 animate-spin text-brand" />
                     {progress.phase === "preparing" ? "Loading map & assets…" : progress.phase === "audio" ? "Rendering soundtrack…" : progress.phase === "finalizing" ? "Finalizing MP4…" : `Rendering frame ${progress.frame} of ${progress.total}`}
                   </span>
-                  <span className="font-mono text-xs text-white/50">{Math.round(pct * 100)}%{eta != null ? ` · ~${eta}s left` : ""}</span>
+                  <span className="font-mono text-xs text-muted">{Math.round(pct * 100)}%{eta != null ? ` · ~${eta}s left` : ""}</span>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-                  <motion.div className="h-full bg-gold" animate={{ width: `${pct * 100}%` }} transition={{ ease: "linear", duration: 0.2 }} />
+                <div className="h-1.5 overflow-hidden rounded-full bg-ink/[0.07]">
+                  <motion.div className="h-full bg-brand" animate={{ width: `${pct * 100}%` }} transition={{ ease: "linear", duration: 0.2 }} />
                 </div>
-                <p className="text-xs text-white/40">Keep this tab open. Wayline waits for each frame’s map tiles to load, so rendering takes longer than the video runs.</p>
+                <p className="text-xs text-ink/40">Keep this tab open. Wayline waits for each frame’s map tiles to load, so rendering takes longer than the video runs.</p>
                 <button className="btn-ghost w-full" onClick={() => abortRef.current?.abort()}>Cancel</button>
               </div>
             ) : (
               <div className="space-y-5">
                 <div>
-                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">Made for</div>
+                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/40">Made for</div>
                   <div className="grid grid-cols-3 gap-1.5">
                     {PLATFORMS.map((p) => (
-                      <button key={p.id} onClick={() => choosePlatform(p.id)} className={`rounded-lg border px-2 py-2 text-xs transition ${platform === p.id ? "border-gold/60 bg-gold/10 text-gold" : "border-white/10 text-white/65 hover:text-white"}`}>
+                      <button key={p.id} onClick={() => choosePlatform(p.id)} className={`rounded-lg border px-2 py-2 text-xs transition ${platform === p.id ? "border-brand/60 bg-brand/10 text-brand" : "border-line text-muted hover:text-ink"}`}>
                         {p.name}
-                        <span className="block text-[10px] text-white/35">{p.aspect}{p.maxSeconds ? ` · ≤${p.maxSeconds}s` : ""}</span>
+                        <span className="block text-[10px] text-ink/40">{p.aspect}{p.maxSeconds ? ` · ≤${p.maxSeconds}s` : ""}</span>
                       </button>
                     ))}
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
-                  <label className="text-[11px] text-white/50">Aspect
+                  <label className="text-[11px] text-muted">Aspect
                     <select className="field mt-1" value={aspect} onChange={(e) => setAspect(e.target.value as Aspect)}>
                       <option value="16:9">16:9 Landscape</option>
                       <option value="9:16">9:16 Portrait</option>
                       <option value="1:1">1:1 Square</option>
                     </select>
                   </label>
-                  <label className="text-[11px] text-white/50">Resolution
+                  <label className="text-[11px] text-muted">Resolution
                     <select className="field mt-1" value={res} onChange={(e) => setRes(e.target.value as Resolution)}>
                       <option value="1080p">1080p</option>
                       <option value="4k">4K</option>
                     </select>
                   </label>
-                  <label className="text-[11px] text-white/50">Frame rate
+                  <label className="text-[11px] text-muted">Frame rate
                     <select className="field mt-1" value={fps} onChange={(e) => setFps(Number(e.target.value))}>
                       <option value={30}>30 fps</option>
                       <option value={60}>60 fps</option>
                     </select>
                   </label>
                 </div>
-                <div className="rounded-xl bg-white/[0.03] p-3">
-                  <label className="flex items-center justify-between text-sm text-white/80">
+                <div className="rounded-xl bg-ink/[0.035] p-3">
+                  <label className="flex items-center justify-between text-sm text-ink/80">
                     <span>Fit to a target length</span>
                     <input type="checkbox" className="accent-[#f5c46b]" checked={fit} onChange={(e) => setFit(e.target.checked)} />
                   </label>
                   {fit && (
                     <input type="range" min={10} max={180} value={target} onChange={(e) => setTarget(Number(e.target.value))} className="mt-2 w-full" aria-label="Target seconds" />
                   )}
-                  <div className="mt-1 text-xs text-white/50">
-                    Length: <span className="text-white">{finalSeconds}s</span> · playback speed {speed.toFixed(2)}×
+                  <div className="mt-1 text-xs text-muted">
+                    Length: <span className="text-ink">{finalSeconds}s</span> · playback speed {speed.toFixed(2)}×
                     {tooLong && <span className="text-amber-300"> · longer than {plat?.name}'s {plat?.maxSeconds}s limit</span>}
                   </div>
                 </div>
-                <label className="flex items-center justify-between text-sm text-white/80">
-                  <span>Include music {settings.music.kind === "none" && <span className="text-white/40">(none selected)</span>}</span>
+                <label className="flex items-center justify-between text-sm text-ink/80">
+                  <span>Include music {settings.music.kind === "none" && <span className="text-ink/40">(none selected)</span>}</span>
                   <input type="checkbox" className="accent-[#f5c46b]" checked={audio} disabled={settings.music.kind === "none"} onChange={(e) => setAudio(e.target.checked)} />
                 </label>
-                {res === "4k" && <p className="text-[11px] text-white/45">4K takes 3 to 4 times as long to render as 1080p.</p>}
+                {res === "4k" && <p className="text-[11px] text-ink/40">4K takes 3 to 4 times as long to render as 1080p.</p>}
                 {error && <div className="rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">{error}</div>}
                 <button className="btn-primary h-11 w-full" disabled={!exportSupported() || journeys.every((j) => j.stops.length < 2)} onClick={start}>
                   <Film className="size-4" /> Render {size.width}×{size.height} MP4

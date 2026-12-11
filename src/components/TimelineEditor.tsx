@@ -17,9 +17,8 @@ import { useEditor } from "@/store/editor";
 import { api } from "@/lib/api";
 import { PlaceSearch } from "./PlaceSearch";
 
-export const MODE_ICON: Record<TransportMode, typeof Plane> = {
-  plane: Plane, ship: Ship, car: Car, bus: Bus, train: TrainFront, bike: Bike, walk: Footprints, custom: Sparkles,
-};
+export { MODE_ICON } from "./modeIcons";
+import { MODE_ICON } from "./modeIcons";
 
 function LegRow({ leg, index }: { leg: Leg; index: number }) {
   const journey = useEditor((s) => s.journey)!;
@@ -31,25 +30,25 @@ function LegRow({ leg, index }: { leg: Leg; index: number }) {
   const source = leg.route?.source;
   return (
     <div className="relative pl-[27px]">
-      <div className="absolute bottom-0 left-[27px] top-0 w-px bg-gradient-to-b from-white/15 via-white/10 to-white/15" />
+      <div className="absolute bottom-0 left-[27px] top-0 w-px bg-gradient-to-b from-ink/15 via-white/10 to-ink/15" />
       <div className="relative flex items-center gap-2 py-1.5 pl-5">
         <button
           onClick={() => setOpen(!open)}
-          className="group flex items-center gap-2 rounded-full border border-white/10 bg-[#11151e] py-1 pl-1 pr-3 text-xs text-white/80 transition hover:border-gold/40"
+          className="group flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 text-xs text-ink/80 transition hover:border-brand/40"
           aria-expanded={open}
         >
-          <span className="grid size-6 place-items-center rounded-full bg-gold/15 text-gold"><Icon className="size-3.5" /></span>
+          <span className="grid size-6 place-items-center rounded-full bg-brand/15 text-brand"><Icon className="size-3.5" /></span>
           {leg.mode === "custom" && leg.customLabel ? leg.customLabel : TRANSPORT[leg.mode].label}
-          <ChevronDown className={`size-3 text-white/40 transition ${open ? "rotate-180" : ""}`} />
+          <ChevronDown className={`size-3 text-ink/40 transition ${open ? "rotate-180" : ""}`} />
         </button>
-        <span className="text-[11px] tabular-nums text-white/45">{formatKm(km)}</span>
+        <span className="text-[11px] tabular-nums text-ink/40">{formatKm(km)}</span>
         {routing === "loading" ? (
-          <span className="flex items-center gap-1 text-[10px] text-white/40"><Loader2 className="size-3 animate-spin" /> routing</span>
+          <span className="flex items-center gap-1 text-[10px] text-ink/40"><Loader2 className="size-3 animate-spin" /> routing</span>
         ) : source ? (
           <span
             title={leg.route?.provider ? `${ROUTE_SOURCE_LABEL[source]} · ${leg.route.provider}` : ROUTE_SOURCE_LABEL[source]}
             className={`rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${
-              source === "road" ? "bg-emerald-400/10 text-emerald-300" : source === "great-circle" ? "bg-sky-400/10 text-sky-300" : "bg-white/5 text-white/45"
+              source === "road" ? "bg-emerald-400/10 text-emerald-300" : source === "great-circle" ? "bg-sky-400/10 text-sky-300" : "bg-ink/[0.035] text-ink/40"
             }`}
           >
             {source === "road" ? "real route" : source === "great-circle" ? "great circle" : routing === "failed" ? "approx · no route" : "approx"}
@@ -59,7 +58,7 @@ function LegRow({ leg, index }: { leg: Leg; index: number }) {
       <AnimatePresence>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden pl-5">
-            <div className="mb-2 grid grid-cols-4 gap-1.5 rounded-xl border border-white/10 bg-[#0f1219] p-2">
+            <div className="mb-2 grid grid-cols-4 gap-1.5 rounded-xl border border-line bg-white p-2">
               {TRANSPORT_MODES.map((m) => {
                 const I = MODE_ICON[m];
                 const on = m === leg.mode;
@@ -74,7 +73,7 @@ function LegRow({ leg, index }: { leg: Leg; index: number }) {
                       } else setLegMode(leg.id, m);
                       setOpen(false);
                     }}
-                    className={`flex flex-col items-center gap-1 rounded-lg py-2 text-[10px] transition ${on ? "bg-gold/15 text-gold" : "text-white/60 hover:bg-white/5 hover:text-white"}`}
+                    className={`flex flex-col items-center gap-1 rounded-lg py-2 text-[10px] transition ${on ? "bg-brand/15 text-brand" : "text-muted hover:bg-ink/[0.035] hover:text-ink"}`}
                   >
                     <I className="size-4" />
                     {TRANSPORT[m].label.split(" ")[0]}
@@ -114,24 +113,24 @@ function StopDetails({ stop }: { stop: Stop }) {
   return (
     <div className="space-y-3 px-3 pb-3 pt-1">
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-[11px] text-white/50">
+        <label className="text-[11px] text-muted">
           Arrival
           <input type="date" className="field mt-1" value={stop.arrival ?? ""} onChange={(e) => update(stop.id, { arrival: e.target.value || undefined })} />
         </label>
-        <label className="text-[11px] text-white/50">
+        <label className="text-[11px] text-muted">
           Departure
           <input type="date" className="field mt-1" value={stop.departure ?? ""} min={stop.arrival} onChange={(e) => update(stop.id, { departure: e.target.value || undefined })} />
         </label>
       </div>
-      <div className="flex items-center gap-1 rounded-lg bg-white/[0.04] p-1 text-xs">
+      <div className="flex items-center gap-1 rounded-lg bg-ink/[0.035] p-1 text-xs">
         {(["stay", "layover"] as const).map((k) => (
-          <button key={k} onClick={() => update(stop.id, { kind: k })} className={`flex-1 rounded-md py-1.5 capitalize transition ${stop.kind === k ? "bg-white/10 text-white" : "text-white/50 hover:text-white"}`}>
+          <button key={k} onClick={() => update(stop.id, { kind: k })} className={`flex-1 rounded-md py-1.5 capitalize transition ${stop.kind === k ? "bg-ink/[0.07] text-ink" : "text-muted hover:text-ink"}`}>
             {k === "stay" ? "Stayed here" : "Layover only"}
           </button>
         ))}
       </div>
       {stop.kind === "layover" && (
-        <label className="flex items-center gap-2 text-xs text-white/70">
+        <label className="flex items-center gap-2 text-xs text-ink/80">
           <input type="checkbox" checked={!!stop.countAsVisited} onChange={(e) => update(stop.id, { countAsVisited: e.target.checked })} className="accent-[#f5c46b]" />
           Count as a visited city in statistics
         </label>
@@ -146,7 +145,7 @@ function StopDetails({ stop }: { stop: Stop }) {
       <div>
         <div className="flex flex-wrap gap-2">
           {stop.photos.map((url) => (
-            <div key={url} className="group relative size-16 overflow-hidden rounded-lg border border-white/10">
+            <div key={url} className="group relative size-16 overflow-hidden rounded-lg border border-line">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt="" className="size-full object-cover" />
               <button
@@ -158,7 +157,7 @@ function StopDetails({ stop }: { stop: Stop }) {
               </button>
             </div>
           ))}
-          <button onClick={() => fileRef.current?.click()} className="grid size-16 place-items-center rounded-lg border border-dashed border-white/15 text-white/40 transition hover:border-gold/50 hover:text-gold" aria-label="Add photos">
+          <button onClick={() => fileRef.current?.click()} className="grid size-16 place-items-center rounded-lg border border-dashed border-line text-ink/40 transition hover:border-brand/50 hover:text-brand" aria-label="Add photos">
             {uploading ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
           </button>
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => upload(e.target.files)} />
@@ -166,7 +165,7 @@ function StopDetails({ stop }: { stop: Stop }) {
         {err && <p className="mt-1 text-[11px] text-red-300">{err}</p>}
       </div>
       <div className="flex items-center justify-between">
-        <label className="flex items-center gap-2 text-xs text-white/70">
+        <label className="flex items-center gap-2 text-xs text-ink/80">
           <input type="checkbox" checked={stop.showMemory !== false} onChange={(e) => update(stop.id, { showMemory: e.target.checked })} className="accent-[#f5c46b]" />
           Show photo & note in the video
         </label>
@@ -185,12 +184,12 @@ function StopRow({ stop, index, total, onFocus }: { stop: Stop; index: number; t
   const dates = [formatDate(stop.arrival), stop.departure && stop.departure !== stop.arrival ? formatDate(stop.departure) : null].filter(Boolean).join(" → ");
   return (
     <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`relative ${isDragging ? "z-20" : ""}`}>
-      <div className={`overflow-hidden rounded-2xl border transition ${selected ? "border-gold/40 bg-white/[0.06]" : "border-white/[0.07] bg-white/[0.03] hover:bg-white/[0.05]"} ${isDragging ? "shadow-2xl ring-1 ring-gold/40" : ""}`}>
+      <div className={`overflow-hidden rounded-lg border transition ${selected ? "border-brand/40 bg-ink/[0.06]" : "border-line bg-white hover:bg-ink/[0.035]"} ${isDragging ? "shadow-2xl ring-1 ring-brand/40" : ""}`}>
         <div className="flex items-center gap-2 p-2.5">
-          <button {...attributes} {...listeners} className="cursor-grab touch-none rounded p-1 text-white/25 hover:text-white/60 active:cursor-grabbing" aria-label={`Reorder ${stop.place.name}`}>
+          <button {...attributes} {...listeners} className="cursor-grab touch-none rounded p-1 text-ink/40 hover:text-muted active:cursor-grabbing" aria-label={`Reorder ${stop.place.name}`}>
             <GripVertical className="size-4" />
           </button>
-          <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${index === 0 ? "bg-gold text-black" : index === total - 1 ? "bg-white text-black" : stop.kind === "layover" ? "border border-white/25 text-white/60" : "bg-white/10 text-white"}`}>
+          <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${index === 0 ? "bg-brand text-white" : index === total - 1 ? "bg-ink text-white" : stop.kind === "layover" ? "border border-ink/20 text-muted" : "bg-ink/[0.07] text-ink"}`}>
             {index + 1}
           </span>
           <button
@@ -201,12 +200,12 @@ function StopRow({ stop, index, total, onFocus }: { stop: Stop; index: number; t
             }}
           >
             <div className="flex items-center gap-1.5">
-              <span className="truncate text-sm font-medium text-white">{stop.place.name}</span>
-              {stop.kind === "layover" && <span className="rounded bg-white/10 px-1 text-[9px] uppercase tracking-wider text-white/55">layover</span>}
+              <span className="truncate text-sm font-medium text-ink">{stop.place.name}</span>
+              {stop.kind === "layover" && <span className="rounded bg-ink/[0.07] px-1 text-[9px] uppercase tracking-wider text-muted">layover</span>}
             </div>
-            <div className="truncate text-[11px] text-white/45">
+            <div className="truncate text-[11px] text-ink/40">
               {flagEmoji(stop.place.countryCode)} {stop.place.country}
-              {dates && <span className="ml-1.5 text-white/35">· {dates}</span>}
+              {dates && <span className="ml-1.5 text-ink/40">· {dates}</span>}
             </div>
           </button>
           {stop.photos[0] && (
@@ -251,7 +250,7 @@ export function TimelineEditor({ onFocus }: { onFocus: (s: Stop) => void }) {
         }}
       />
       {journey.stops.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-white/45">
+        <div className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-ink/40">
           Search for the first place of your journey.
           <br />
           Wayline links each new stop to the one before it.

@@ -66,15 +66,15 @@ function Recap() {
   );
   const recapSettings = useMemo(() => ({ ...settings, introTitle: undefined, introSubtitle: undefined }), [settings]);
 
-  if (!loaded) return <div className="grid min-h-dvh place-items-center text-white/40"><Loader2 className="size-5 animate-spin" /></div>;
+  if (!loaded) return <div className="grid min-h-dvh place-items-center text-ink/40"><Loader2 className="size-5 animate-spin" /></div>;
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-8 md:px-10 md:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-gold"><Sparkles className="size-3.5" /> Annual recap</p>
-          <h1 className="mt-2 font-display text-4xl md:text-5xl">My {year} in Travel</h1>
-          <p className="mt-1 text-sm text-white/50">All your {year} trips, played back as one video.</p>
+          <p className="flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-brand"><Sparkles className="size-3.5" /> Annual recap</p>
+          <h1 className="mt-2 font-semibold tracking-tight text-4xl md:text-5xl">My {year} in Travel</h1>
+          <p className="mt-1 text-sm text-muted">All your {year} trips, played back as one video.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <select className="field w-auto" value={year} onChange={(e) => router.replace(`/recap?year=${e.target.value}`)} aria-label="Year">
@@ -86,27 +86,27 @@ function Recap() {
       </div>
 
       {trips.length === 0 ? (
-        <div className="mt-10 rounded-3xl border border-dashed border-white/10 p-10 text-center text-sm text-white/55">
-          You haven’t added any journeys for {year}. <Link href="/journeys/new" className="text-gold hover:underline">Add one</Link>.
+        <div className="mt-10 rounded-lg border border-dashed border-line p-10 text-center text-sm text-muted">
+          You haven’t added any journeys for {year}. <Link href="/journeys/new" className="text-brand hover:underline">Add one</Link>.
         </div>
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="space-y-3">
-            <div className="inline-flex gap-0.5 rounded-full bg-white/[0.04] p-1 text-xs">
+            <div className="inline-flex gap-0.5 rounded-full bg-ink/[0.035] p-1 text-xs">
               {(["16:9", "9:16", "1:1", "fill"] as const).map((a) => (
-                <button key={a} onClick={() => setAspect(a)} className={`rounded-full px-3 py-1 ${aspect === a ? "bg-white/15 text-white" : "text-white/55"}`}>{a === "fill" ? "Fill" : a}</button>
+                <button key={a} onClick={() => setAspect(a)} className={`rounded-full px-3 py-1 ${aspect === a ? "bg-ink/10 text-ink" : "text-muted"}`}>{a === "fill" ? "Fill" : a}</button>
               ))}
             </div>
-            <div className="h-[62dvh] min-h-[380px] overflow-hidden rounded-3xl border border-white/[0.07]">
+            <div className="h-[62dvh] min-h-[380px] overflow-hidden rounded-lg border border-line">
               <MapStage key={year} journeys={trips} settings={recapSettings} build={build} mode="play" aspect={aspect} />
             </div>
           </div>
 
           <aside className="space-y-4">
-            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5">
+            <div className="rounded-lg border border-line bg-white p-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">{year} at a glance</h2>
-                <select className="rounded-md bg-white/[0.05] px-2 py-1 text-xs text-white/70 outline-none" value={compare ?? ""} onChange={(e) => setCompare(e.target.value ? Number(e.target.value) : null)} aria-label="Compare with year">
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/40">{year} at a glance</h2>
+                <select className="rounded-md bg-ink/[0.035] px-2 py-1 text-xs text-ink/80 outline-none" value={compare ?? ""} onChange={(e) => setCompare(e.target.value ? Number(e.target.value) : null)} aria-label="Compare with year">
                   <option value="">Compare…</option>
                   {years.filter((y) => y !== year).map((y) => <option key={y} value={y}>vs {y}</option>)}
                 </select>
@@ -118,12 +118,12 @@ function Recap() {
                     const c = cmpStats ? (cmpStats[k] as number) : null;
                     const delta = c != null && v != null ? v - c : null;
                     return (
-                      <tr key={k} className="border-b border-white/[0.04] last:border-0">
-                        <td className="py-2 text-white/55">{label}</td>
-                        <td className="py-2 text-right font-medium tabular-nums text-white">{fmt(v)}</td>
+                      <tr key={k} className="border-b border-line last:border-0">
+                        <td className="py-2 text-muted">{label}</td>
+                        <td className="py-2 text-right font-medium tabular-nums text-ink">{fmt(v)}</td>
                         {cmpStats && (
                           <td className="w-24 py-2 text-right text-xs tabular-nums">
-                            <span className="text-white/35">{fmt(c as number)}</span>{" "}
+                            <span className="text-ink/40">{fmt(c as number)}</span>{" "}
                             {delta != null && delta !== 0 && (
                               <span className={delta > 0 ? "text-emerald-300" : "text-rose-300"}>
                                 {delta > 0 ? <ArrowUpRight className="inline size-3" /> : <ArrowDownRight className="inline size-3" />}
@@ -137,14 +137,14 @@ function Recap() {
                 </tbody>
               </table>
             </div>
-            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5">
-              <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">In this recap</h2>
+            <div className="rounded-lg border border-line bg-white p-5">
+              <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/40">In this recap</h2>
               <ol className="space-y-2 text-sm">
                 {trips.map((t, i) => (
                   <li key={t.id} className="flex items-center gap-3">
-                    <span className="grid size-6 place-items-center rounded-full bg-white/10 text-[11px]">{i + 1}</span>
-                    <Link href={`/journeys/${t.id}`} className="min-w-0 flex-1 truncate text-white/80 hover:text-white">{t.title}</Link>
-                    <span className="text-xs text-white/40">{t.stops.length} stops</span>
+                    <span className="grid size-6 place-items-center rounded-full bg-ink/[0.07] text-[11px]">{i + 1}</span>
+                    <Link href={`/journeys/${t.id}`} className="min-w-0 flex-1 truncate text-ink/80 hover:text-ink">{t.title}</Link>
+                    <span className="text-xs text-ink/40">{t.stops.length} stops</span>
                   </li>
                 ))}
               </ol>
@@ -156,10 +156,10 @@ function Recap() {
       <AnimatePresence>
         {styleOpen && (
           <motion.div className="fixed inset-0 z-50 flex justify-end bg-black/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setStyleOpen(false)}>
-            <motion.div initial={{ x: 40 }} animate={{ x: 0 }} exit={{ x: 40 }} onClick={(e) => e.stopPropagation()} className="scroll-thin h-full w-full max-w-sm overflow-y-auto border-l border-white/10 bg-panel p-5">
+            <motion.div initial={{ x: 40 }} animate={{ x: 0 }} exit={{ x: 40 }} onClick={(e) => e.stopPropagation()} className="scroll-thin h-full w-full max-w-sm overflow-y-auto border-l border-line bg-panel p-5">
               <div className="mb-5 flex items-center justify-between">
-                <h2 className="font-display text-xl">Recap style</h2>
-                <button className="rounded-full p-1.5 hover:bg-white/10" onClick={() => setStyleOpen(false)} aria-label="Close"><X className="size-4" /></button>
+                <h2 className="font-semibold tracking-tight text-xl">Recap style</h2>
+                <button className="rounded-full p-1.5 hover:bg-ink/[0.07]" onClick={() => setStyleOpen(false)} aria-label="Close"><X className="size-4" /></button>
               </div>
               <StylePanel settings={settings} onChange={patch} onPreset={preset} showIntroFields={false} />
             </motion.div>

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "Animate your trips on a 3D globe and export them as video.",
 };
 
-export const viewport: Viewport = { themeColor: "#07090e", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
