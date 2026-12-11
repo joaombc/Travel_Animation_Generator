@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
-import { Compass, Loader2, Map as MapIcon, Play } from "lucide-react";
+import { Compass, Images, Loader2, Map as MapIcon, Play } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Journey } from "@/lib/types";
 import { MapStage } from "@/components/MapStage";
+import { PhotoViewer, journeyPhotos } from "@/components/PhotoViewer";
 import { computeStats, formatKm } from "@/lib/stats";
 import type { BuildOptions } from "@/lib/engine/timeline";
 
@@ -20,6 +21,8 @@ export default function SharedJourney({ params }: { params: Promise<{ shareId: s
 
   const journeys = useMemo(() => (journey ? [journey] : []), [journey]);
   const stats = useMemo(() => (journey ? computeStats([journey]) : null), [journey]);
+  const photos = useMemo(() => (journey ? journeyPhotos(journey) : []), [journey]);
+  const [view, setView] = useState<number | null>(null);
   const build = useMemo<BuildOptions>(() => ({ title: journey?.title, subtitle: journey ? String(journey.year) : "", stats, outroText: journey?.title }), [journey, stats]);
 
   if (error) {
@@ -48,9 +51,11 @@ export default function SharedJourney({ params }: { params: Promise<{ shareId: s
           ) : (
             <button className="btn-ghost glass" onClick={() => setMode("edit")}><MapIcon className="size-4" /> Explore map</button>
           )}
+          {photos.length > 0 && <button className="btn-ghost glass" onClick={() => setView(0)}><Images className="size-4" /> Photos ({photos.length})</button>}
           <Link href="/" className="btn-ghost glass hidden sm:inline-flex"><Compass className="size-4 text-brand" /> Make yours</Link>
         </div>
       </header>
+      <PhotoViewer photos={photos} index={view} onClose={() => setView(null)} />
     </div>
   );
 }

@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ChevronDown, Copy, Globe, Pencil, Play, Trash2 } from "lucide-react";
+import { Camera, ChevronDown, Copy, Globe, Pencil, Play, Trash2 } from "lucide-react";
 import type { Journey, UserInfo } from "@/lib/types";
 import { flagEmoji } from "@/lib/geo/countries";
 import { computeStats, formatKm, journeyStartDate } from "@/lib/stats";
 import { formatDate } from "@/lib/engine/timeline";
 import { StaticMap } from "./StaticMap";
 import { MODE_ICON } from "./modeIcons";
+import { PhotoViewer, journeyPhotos } from "./PhotoViewer";
 
 export function displayName(user: UserInfo | null | undefined) {
   if (!user || user.isGuest) return "Guest traveler";
@@ -71,6 +72,8 @@ export function JourneyFeedItem({ journey, user, onDuplicate, onDelete }: { jour
   const ModeIcon = MODE_ICON[mainMode(journey)];
   const hasDates = journey.stops.some((s) => s.arrival);
   const date = hasDates ? formatDate(journeyStartDate(journey)) : String(journey.year);
+  const photos = useMemo(() => journeyPhotos(journey), [journey]);
+  const [view, setView] = useState<number | null>(null);
   return (
     <article className="card">
       <div className="flex gap-4 px-5 pt-5">
@@ -92,12 +95,26 @@ export function JourneyFeedItem({ journey, user, onDuplicate, onDelete }: { jour
           </div>
         </div>
       </div>
-      <Link href={`/journeys/${journey.id}`} className="group relative mx-5 mt-5 block overflow-hidden rounded-sm">
-        <StaticMap journey={journey} className="w-full" />
-        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-white px-2.5 py-1.5 text-xs font-semibold shadow transition group-hover:text-brand">
-          <Play className="size-3.5" fill="currentColor" /> Open in studio
-        </span>
-      </Link>
+      <div className={`mx-5 mt-5 grid gap-0.5 overflow-hidden rounded-sm ${photos.length ? "grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : ""}`}>
+        <Link href={`/journeys/${journey.id}`} className="group relative block">
+          <StaticMap journey={journey} className="h-full w-full" />
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-white px-2.5 py-1.5 text-xs font-semibold shadow transition group-hover:text-brand">
+            <Play className="size-3.5" fill="currentColor" /> Open in studio
+          </span>
+        </Link>
+        {photos.length > 0 && (
+          <div className={`grid gap-0.5 ${photos.length > 1 ? "grid-rows-2" : ""}`}>
+            {photos.slice(0, 2).map((p, i) => (
+              <button key={p.url} onClick={() => setView(i)} className="relative min-h-0 overflow-hidden bg-ink/[0.05]" aria-label={`View photos from ${journey.title}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.url} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition hover:scale-[1.03]" />
+                {i === 1 && photos.length > 2 && <span className="absolute inset-0 grid place-items-center bg-black/45 text-lg font-semibold text-white">+{photos.length - 2}</span>}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <PhotoViewer photos={photos} index={view} onClose={() => setView(null)} />
       <div className="flex items-center justify-between px-5 py-3">
         <div className="flex gap-1 text-base">{[...new Set(journey.stops.map((s) => s.place.countryCode).filter(Boolean))].slice(0, 8).map((c) => <span key={c} title={c}>{flagEmoji(c!)}</span>)}</div>
         <div className="flex gap-2">
@@ -112,11 +129,13 @@ export function JourneyFeedItem({ journey, user, onDuplicate, onDelete }: { jour
 /** A compact journey card for grids. */
 export function JourneyCard({ journey, onDuplicate, onDelete }: { journey: Journey; onDuplicate?: () => void; onDelete?: () => void; index?: number }) {
   const stats = useMemo(() => computeStats([journey]), [journey]);
+  const photoCount = journey.stops.reduce((n, s) => n + s.photos.length, 0);
   const ModeIcon = MODE_ICON[mainMode(journey)];
   return (
     <article className="card flex flex-col overflow-hidden transition hover:shadow-md">
-      <Link href={`/journeys/${journey.id}`} className="block">
+      <Link href={`/journeys/${journey.id}`} className="relative block">
         <StaticMap journey={journey} className="w-full" />
+        {photoCount > 0 && <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded bg-white/95 px-1.5 py-0.5 text-[11px] font-semibold shadow-sm"><Camera className="size-3" /> {photoCount}</span>}
       </Link>
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">

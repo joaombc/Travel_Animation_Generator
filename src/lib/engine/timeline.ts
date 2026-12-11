@@ -55,7 +55,8 @@ export interface PStop {
   kind: StopKind;
   visited: boolean;
   date?: string;
-  photo?: string;
+  /** Photos shown in the stop card, in order; the first is the cover. */
+  photos: string[];
   notes?: string;
   showMemory: boolean;
   revealAt: number;
@@ -193,6 +194,9 @@ const legEase: Record<TransportMode, (t: number) => number> = {
 
 // ------------------------------------------------------------------- durations
 
+/** How many of a stop's photos the animation cycles through. */
+export const MAX_VIDEO_PHOTOS = 4;
+
 const MS = {
   intro: 3400,
   approach: 3000,
@@ -203,6 +207,7 @@ const MS = {
   transition: 3000,
   finale: 2800,
   montagePerPhoto: 1100,
+  extraPhoto: 1300,
   stats: 6200,
   outro: 3400,
   tail: 600,
@@ -252,7 +257,7 @@ export function buildTimeline(
       kind: s.kind,
       visited: isVisited(s),
       date: s.arrival ?? s.departure,
-      photo: s.photos?.[0],
+      photos: (s.photos ?? []).slice(0, MAX_VIDEO_PHOTOS),
       notes: s.notes,
       showMemory: s.showMemory !== false && !!(s.photos?.length || s.notes),
       revealAt: 0,
@@ -336,7 +341,7 @@ export function buildTimeline(
       const isFirst = si === trip.firstStop;
       const memory = settings.showMemories && s.showMemory;
       let dwell = isFirst ? MS.dwellFirst : s.kind === "layover" ? MS.dwellLayover : MS.dwellStay;
-      if (memory) dwell += MS.dwellMemory;
+      if (memory) dwell += MS.dwellMemory + Math.max(0, s.photos.length - 1) * MS.extraPhoto;
       push({ kind: "dwell", cam, stop: s, memory }, d(dwell));
       const leg = legByFrom.get(si);
       if (leg && si < trip.lastStop) {
@@ -354,7 +359,7 @@ export function buildTimeline(
 
   const mode = opts.mode ?? "journey";
   if (mode === "recap" && settings.showMemories) {
-    const photos = stops.filter((s) => s.photo && s.showMemory).map((s) => s.photo!) .slice(0, 12);
+    const photos = stops.filter((s) => s.showMemory).flatMap((s) => s.photos.slice(0, 2)).slice(0, 16);
     if (photos.length) push({ kind: "montage", photos }, d(MS.montagePerPhoto * photos.length + 600));
   }
   if (settings.showStats && opts.stats) push({ kind: "stats" }, d(MS.stats));

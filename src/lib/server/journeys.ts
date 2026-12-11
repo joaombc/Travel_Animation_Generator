@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { db, nowIso } from "./db.ts";
 import type { Journey, Leg, SavedPreset, Stop } from "../types.ts";
+import { MAX_STOP_PHOTOS } from "../types.ts";
 import { TRANSPORT_MODES } from "../types.ts";
 import { withDefaults } from "../engine/presets.ts";
 
@@ -60,7 +61,7 @@ export function sanitize(input: Partial<Journey>): Pick<Journey, "title" | "year
       kind: s.kind === "layover" ? "layover" : "stay",
       countAsVisited: !!s.countAsVisited,
       notes: str(s.notes, 2000),
-      photos: (Array.isArray(s.photos) ? s.photos : []).filter((u) => typeof u === "string" && MEDIA.test(u)).slice(0, 12),
+      photos: (Array.isArray(s.photos) ? s.photos : []).filter((u) => typeof u === "string" && MEDIA.test(u)).slice(0, MAX_STOP_PHOTOS),
       showMemory: s.showMemory !== false,
     };
   });
