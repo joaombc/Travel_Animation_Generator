@@ -254,7 +254,7 @@ export function TimelineEditor({ onFocus }: { onFocus: (s: Stop) => void }) {
         <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-white/45">
           Search for the first place of your journey.
           <br />
-          Each new destination connects to the previous one automatically.
+          Wayline links each new stop to the one before it.
         </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>

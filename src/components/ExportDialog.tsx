@@ -115,7 +115,7 @@ export function ExportDialog({ open, onClose, journeys, settings, build, title }
               <span className="grid size-10 place-items-center rounded-xl bg-gold/15 text-gold"><Film className="size-5" /></span>
               <div>
                 <h2 className="font-display text-xl text-white">Export video</h2>
-                <p className="text-xs text-white/50">Rendered frame by frame — exactly what the preview shows.</p>
+                <p className="text-xs text-white/50">Your browser draws each frame from the same timeline as the preview.</p>
               </div>
             </div>
 
@@ -149,7 +149,7 @@ export function ExportDialog({ open, onClose, journeys, settings, build, title }
                 <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
                   <motion.div className="h-full bg-gold" animate={{ width: `${pct * 100}%` }} transition={{ ease: "linear", duration: 0.2 }} />
                 </div>
-                <p className="text-xs text-white/40">Keep this tab open. Each frame waits for every map tile to load so the video is sharp and deterministic.</p>
+                <p className="text-xs text-white/40">Keep this tab open. Wayline waits for each frame’s map tiles to load, so rendering takes longer than the video runs.</p>
                 <button className="btn-ghost w-full" onClick={() => abortRef.current?.abort()}>Cancel</button>
               </div>
             ) : (
@@ -203,7 +203,7 @@ export function ExportDialog({ open, onClose, journeys, settings, build, title }
                   <span>Include music {settings.music.kind === "none" && <span className="text-white/40">(none selected)</span>}</span>
                   <input type="checkbox" className="accent-[#f5c46b]" checked={audio} disabled={settings.music.kind === "none"} onChange={(e) => setAudio(e.target.checked)} />
                 </label>
-                {res === "4k" && <p className="text-[11px] text-white/45">4K rendering takes roughly 3–4× longer than 1080p.</p>}
+                {res === "4k" && <p className="text-[11px] text-white/45">4K takes 3 to 4 times as long to render as 1080p.</p>}
                 {error && <div className="rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">{error}</div>}
                 <button className="btn-primary h-11 w-full" disabled={!exportSupported() || journeys.every((j) => j.stops.length < 2)} onClick={start}>
                   <Film className="size-4" /> Render {size.width}×{size.height} MP4

@@ -74,7 +74,7 @@ function Recap() {
         <div>
           <p className="flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-gold"><Sparkles className="size-3.5" /> Annual recap</p>
           <h1 className="mt-2 font-display text-4xl md:text-5xl">My {year} in Travel</h1>
-          <p className="mt-1 text-sm text-white/50">Every journey of the year, in one cinematic film.</p>
+          <p className="mt-1 text-sm text-white/50">All your {year} trips, played back as one video.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <select className="field w-auto" value={year} onChange={(e) => router.replace(`/recap?year=${e.target.value}`)} aria-label="Year">
@@ -87,7 +87,7 @@ function Recap() {
 
       {trips.length === 0 ? (
         <div className="mt-10 rounded-3xl border border-dashed border-white/10 p-10 text-center text-sm text-white/55">
-          No journeys registered in {year}. <Link href="/journeys/new" className="text-gold hover:underline">Add one</Link>.
+          You haven’t added any journeys for {year}. <Link href="/journeys/new" className="text-gold hover:underline">Add one</Link>.
         </div>
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">

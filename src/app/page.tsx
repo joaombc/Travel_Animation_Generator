@@ -31,8 +31,8 @@ export default function Dashboard() {
       <motion.header initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-[radial-gradient(ellipse_at_top_right,#1b2a4a_0%,#0a0d14_55%)] p-7 md:p-10">
         <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-gold/10 blur-3xl" />
         <p className="text-xs uppercase tracking-[0.25em] text-gold">{user?.name ? `Welcome back, ${user.name}` : "Wayline"}</p>
-        <h1 className="mt-3 max-w-xl font-display text-4xl leading-tight text-white md:text-5xl">Your travels, told like a film.</h1>
-        <p className="mt-3 max-w-lg text-sm text-white/60">Add the places you’ve been, choose how you got there, and watch your journey fly across a living globe — then export it for Reels, TikTok or YouTube.</p>
+        <h1 className="mt-3 max-w-xl font-display text-4xl leading-tight text-white md:text-5xl">Map every trip and play it back on a 3D globe.</h1>
+        <p className="mt-3 max-w-lg text-sm text-white/60">Add the places you’ve been and how you traveled between them. Press play to watch the route, then export an MP4 for Reels, TikTok or YouTube.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/journeys/new" className="btn-primary h-11 px-5"><Plus className="size-4" /> Create a journey</Link>
           <Link href="/recap" className="btn-ghost h-11 px-5"><Sparkles className="size-4 text-gold" /> My {latestYear} recap</Link>
@@ -45,8 +45,8 @@ export default function Dashboard() {
         <div className="mt-12 flex justify-center text-white/40"><Loader2 className="size-5 animate-spin" /></div>
       ) : journeys.length === 0 ? (
         <div className="mt-8 rounded-3xl border border-dashed border-white/10 p-10 text-center">
-          <h2 className="font-display text-2xl">Start your atlas</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-white/55">Create your first journey, or load three sample trips (Brasília → Macau, a European summer and an Andes road trip) to see what Wayline can do.</p>
+          <h2 className="font-display text-2xl">No journeys yet</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-white/55">Create a journey, or load three sample trips: Brasília to Macau, a summer in Europe and a road trip through the Andes.</p>
           <div className="mt-5 flex justify-center gap-3">
             <Link href="/journeys/new" className="btn-primary"><Plus className="size-4" /> New journey</Link>
             <button className="btn-ghost" onClick={seed} disabled={seeding}>{seeding ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />} Load sample journeys</button>
@@ -65,7 +65,7 @@ export default function Dashboard() {
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-gold">Annual recap</p>
               <h2 className="mt-1 font-display text-2xl">Your {latestYear} in travel is ready</h2>
-              <p className="mt-1 text-sm text-white/55">{yearStats.cities} cities · {yearStats.countries} countries · {formatKm(yearStats.distanceKm)} — one cinematic video.</p>
+              <p className="mt-1 text-sm text-white/55">Watch {yearStats.cities} cities, {yearStats.countries} countries and {formatKm(yearStats.distanceKm)} in one video.</p>
             </div>
             <ArrowRight className="size-6 shrink-0 text-gold transition group-hover:translate-x-1" />
           </Link>

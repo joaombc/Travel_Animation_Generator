@@ -113,7 +113,7 @@ export function PlaceSearch({ onPick, placeholder = "Add a city, airport or plac
           })}
           {offline && (
             <div className="flex items-center gap-2 border-t border-white/5 px-3 py-2 text-[11px] text-white/45">
-              <WifiOff className="size-3" /> Search service unavailable — showing built-in places.
+              <WifiOff className="size-3" /> Search is down. Showing places from the built-in list.
             </div>
           )}
         </div>

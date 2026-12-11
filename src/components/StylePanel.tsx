@@ -165,7 +165,7 @@ export function StylePanel({ settings, onChange, onPreset, showIntroFields = tru
 
       <Section title="Music">
         <Segmented value={s.music.kind} onChange={(kind) => onChange({ music: { ...s.music, kind } })} options={[["none", "None"], ["ambient", "Ambient"], ["upload", "Your track"]]} />
-        {s.music.kind === "ambient" && <p className="text-[11px] text-white/45">A generated ambient score, timed to the length of your video. Royalty-free.</p>}
+        {s.music.kind === "ambient" && <p className="text-[11px] text-white/45">Wayline generates an ambient track that matches your video’s length. You don’t need a license for it.</p>}
         {s.music.kind === "upload" && (
           <div className="flex items-center gap-2">
             <button className="btn-ghost h-9 flex-1 justify-start truncate text-xs" onClick={() => musicRef.current?.click()}>

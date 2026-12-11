@@ -27,7 +27,7 @@ export default function SettingsPage() {
       await useData.getState().refreshUser();
       await useData.getState().refresh();
       setPassword("");
-      setMsg({ ok: true, text: mode === "register" ? "Account created — your journeys are saved to it." : "Signed in." });
+      setMsg({ ok: true, text: mode === "register" ? "Account created. Your journeys now belong to it." : "Signed in." });
     } catch (err) {
       setMsg({ ok: false, text: err instanceof Error ? err.message : "Something went wrong" });
     } finally {
@@ -51,7 +51,7 @@ export default function SettingsPage() {
           <div>
             <h2 className="font-medium">{user && !user.isGuest ? user.name || user.email : "Guest session"}</h2>
             <p className="text-sm text-white/50">
-              {user && !user.isGuest ? user.email : "Your journeys are saved to this browser’s guest account. Create an account to keep them safe and use them on other devices."}
+              {user && !user.isGuest ? user.email : "You’re using a guest account tied to this browser. Create an account to keep your journeys if you clear your browser data, and to open them on other devices."}
             </p>
           </div>
         </div>
@@ -71,7 +71,7 @@ export default function SettingsPage() {
             <input className="field" type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
             <input className="field" type="password" required minLength={8} placeholder="Password (8+ characters)" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "register" ? "new-password" : "current-password"} />
             <button className="btn-primary w-full" disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}{mode === "register" ? "Create account" : "Sign in"}</button>
-            {mode === "login" && <p className="text-xs text-white/45">Journeys you made as a guest in this browser are moved into your account when you sign in.</p>}
+            {mode === "login" && <p className="text-xs text-white/45">When you sign in, Wayline moves the journeys you made as a guest in this browser into your account.</p>}
           </form>
         )}
         {msg && <p className={`mt-3 text-sm ${msg.ok ? "text-emerald-300" : "text-red-300"}`}>{msg.text}</p>}
@@ -80,11 +80,11 @@ export default function SettingsPage() {
       <section className="mt-6 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6 text-sm text-white/60">
         <h2 className="mb-2 flex items-center gap-2 font-medium text-white"><ShieldCheck className="size-4 text-gold" /> Data & map sources</h2>
         <ul className="list-disc space-y-1.5 pl-5">
-          <li>Place search uses OpenStreetMap data via Photon, proxied and cached by this server — your searches never carry API keys.</li>
-          <li>Road, bike and walking routes come from OSRM on OpenStreetMap. Ship and train lines are marked “approx” because no free global rail or sea routing exists.</li>
+          <li>Place search queries OpenStreetMap data through Photon. This server sends the requests and caches the results, so your browser never holds an API key.</li>
+          <li>OSRM calculates road, bike and walking routes from OpenStreetMap. No free service routes trains or ships worldwide, so the editor labels those lines “approx”.</li>
           <li>Flights follow great-circle paths, the shortest route over the Earth’s surface.</li>
           <li>Basemaps: NASA EOSDIS GIBS (Blue Marble, Black Marble) and Esri.</li>
-          <li>Videos are rendered entirely in your browser; nothing is uploaded.</li>
+          <li>Your browser renders the video. Wayline uploads nothing.</li>
         </ul>
       </section>
     </div>

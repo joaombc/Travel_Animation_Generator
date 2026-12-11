@@ -27,7 +27,7 @@ export default function SharedJourney({ params }: { params: Promise<{ shareId: s
       <div className="grid min-h-dvh place-items-center p-6 text-center">
         <div>
           <p className="text-white/70">{error}</p>
-          <Link href="/" className="btn-primary mt-5">Make your own travel film</Link>
+          <Link href="/" className="btn-primary mt-5">Make your own</Link>
         </div>
       </div>
     );

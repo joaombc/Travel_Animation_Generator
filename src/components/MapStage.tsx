@@ -335,7 +335,7 @@ export const MapStage = forwardRef<MapStageHandle, Props>(function MapStage(
           </div>
         )}
         {tileErrors > 8 && ready && mode === "edit" && (
-          <div className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 text-[11px] text-white/70">Some map tiles failed to load — check your connection.</div>
+          <div className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 text-[11px] text-white/70">Some map tiles didn’t load. Check your connection.</div>
         )}
       </div>
 

@@ -59,7 +59,7 @@ export default function StatsPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 md:px-10 md:py-12">
       <h1 className="font-display text-4xl">Travel statistics</h1>
-      <p className="mt-1 text-sm text-white/50">Calculated from your itineraries. Layovers only count as visited when you mark them.</p>
+      <p className="mt-1 text-sm text-white/50">These numbers come from your itineraries. A layover counts as a visit only if you mark it as visited.</p>
 
       <div className="mt-6 flex flex-wrap gap-1.5" role="tablist" aria-label="Filter by year">
         {(["all", ...years] as const).map((y) => (
