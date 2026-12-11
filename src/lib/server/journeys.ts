@@ -4,7 +4,7 @@ import { db, nowIso } from "./db.ts";
 import type { Journey, Leg, SavedPreset, Stop } from "../types.ts";
 import { MAX_STOP_PHOTOS } from "../types.ts";
 import { TRANSPORT_MODES } from "../types.ts";
-import { withDefaults } from "../engine/presets.ts";
+import { TRAVEL_SECONDS, clampSeconds, withDefaults } from "../engine/presets.ts";
 
 interface JourneyRow {
   id: string;
@@ -71,6 +71,7 @@ export function sanitize(input: Partial<Journey>): Pick<Journey, "title" | "year
     toId: str(l.toId, 64) || "",
     mode: TRANSPORT_MODES.includes(l.mode) ? l.mode : "plane",
     customLabel: str(l.customLabel, 40),
+    durationSec: clampSeconds(l.durationSec, TRAVEL_SECONDS),
     route:
       l.route && Array.isArray(l.route.coords)
         ? {

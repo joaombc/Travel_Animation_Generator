@@ -52,6 +52,8 @@ export interface Leg {
   mode: TransportMode;
   customLabel?: string;
   route?: RouteGeometry;
+  /** Seconds this leg's travel animation lasts at 1× speed. Unset: the journey's setting for its mode. */
+  durationSec?: number;
 }
 
 export type MapStyleId = "night" | "globe" | "satellite" | "flat" | "dark";
@@ -79,6 +81,10 @@ export interface AnimationSettings {
   pitch: number;
   /** Playback speed multiplier: >1 is faster (shorter video). */
   speed: number;
+  /** Seconds each kind of trip takes at 1× speed. A mode left out is timed by its distance. */
+  travelTime: Partial<Record<TransportMode, number>>;
+  /** Seconds the camera stays at a stop at 1× speed. Unset: the built-in pacing. Layovers get 40% of it. */
+  stopTime?: number;
   routeWidth: number;
   showLabels: boolean;
   showFlags: boolean;

@@ -72,6 +72,7 @@ export interface PLeg {
   cum: number[];
   source: RouteSource;
   km: number;
+  durationSec?: number;
   from: PStop;
   to: PStop;
   t0: number;
@@ -213,8 +214,15 @@ const MS = {
   tail: 600,
 };
 
-function travelMs(km: number, mode: TransportMode): number {
+/** Built-in travel time: longer trips take longer, flattening out for very long ones. */
+export function autoTravelMs(km: number, mode: TransportMode): number {
   return Math.min(8200, 1500 + 1150 * Math.log2(1 + km / 200)) * TRANSPORT[mode].pace;
+}
+
+/** Travel time at 1× speed: the leg's own duration, else the setting for its mode, else automatic. */
+export function legTravelMs(leg: { km: number; mode: TransportMode; durationSec?: number }, settings: Pick<AnimationSettings, "travelTime">): number {
+  const sec = leg.durationSec ?? settings.travelTime?.[leg.mode];
+  return sec != null ? sec * 1000 : autoTravelMs(leg.km, leg.mode);
 }
 
 export function formatDate(iso?: string): string | undefined {
@@ -279,6 +287,7 @@ export function buildTimeline(
         cum: cumulativeLengths(coords),
         source: route.source,
         km: route.distanceKm || haversineKm(a.lngLat, b.lngLat),
+        durationSec: legDef?.durationSec,
         from: a,
         to: b,
         t0: 0,
@@ -340,13 +349,16 @@ export function buildTimeline(
       const s = stops[si];
       const isFirst = si === trip.firstStop;
       const memory = settings.showMemories && s.showMemory;
-      let dwell = isFirst ? MS.dwellFirst : s.kind === "layover" ? MS.dwellLayover : MS.dwellStay;
+      const base = settings.stopTime != null ? settings.stopTime * 1000 : null;
+      let dwell = base != null
+        ? (s.kind === "layover" ? base * 0.4 : base)
+        : isFirst ? MS.dwellFirst : s.kind === "layover" ? MS.dwellLayover : MS.dwellStay;
       if (memory) dwell += MS.dwellMemory + Math.max(0, s.photos.length - 1) * MS.extraPhoto;
       push({ kind: "dwell", cam, stop: s, memory }, d(dwell));
       const leg = legByFrom.get(si);
       if (leg && si < trip.lastStop) {
         const to = stopCam(leg.to);
-        const seg = push({ kind: "travel", leg, from: cam, to }, d(travelMs(leg.km, leg.mode)));
+        const seg = push({ kind: "travel", leg, from: cam, to }, d(legTravelMs(leg, settings)));
         leg.t0 = seg.t0;
         leg.t1 = seg.t1;
         leg.to.revealAt = seg.t1 - d(150);

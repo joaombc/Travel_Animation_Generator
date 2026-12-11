@@ -5,7 +5,7 @@ import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalList
 import { CSS } from "@dnd-kit/utilities";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Camera, ChevronDown, GripVertical, Loader2, Trash2,
+  Camera, ChevronDown, GripVertical, Loader2, Timer, Trash2,
 } from "lucide-react";
 import type { Leg, Stop, TransportMode } from "@/lib/types";
 import { TRANSPORT_MODES } from "@/lib/types";
@@ -13,6 +13,9 @@ import { TRANSPORT, ROUTE_SOURCE_LABEL } from "@/lib/transport";
 import { flagEmoji } from "@/lib/geo/countries";
 import { StopPhotos, UploadStatus, uploadStopPhotos, useDropPhotos } from "./StopPhotos";
 import { PHOTO_ACCEPT } from "@/lib/photos";
+import { DurationSlider, formatSeconds } from "./StylePanel";
+import { TRAVEL_SECONDS } from "@/lib/engine/presets";
+import { autoTravelMs } from "@/lib/engine/timeline";
 import { formatKm, legDistanceKm } from "@/lib/stats";
 import { formatDate } from "@/lib/engine/timeline";
 import { useEditor } from "@/store/editor";
@@ -25,9 +28,12 @@ function LegRow({ leg, index }: { leg: Leg; index: number }) {
   const journey = useEditor((s) => s.journey)!;
   const routing = useEditor((s) => s.routing[leg.id]);
   const setLegMode = useEditor((s) => s.setLegMode);
+  const setLegDuration = useEditor((s) => s.setLegDuration);
+  const modeSec = journey.settings.travelTime[leg.mode];
   const [open, setOpen] = useState(false);
   const Icon = MODE_ICON[leg.mode];
   const km = legDistanceKm(journey, index);
+  const autoSec = Math.round(autoTravelMs(km, leg.mode) / 100) / 10;
   const source = leg.route?.source;
   return (
     <div className="relative pl-[27px]">
@@ -43,13 +49,18 @@ function LegRow({ leg, index }: { leg: Leg; index: number }) {
           <ChevronDown className={`size-3 text-ink/40 transition ${open ? "rotate-180" : ""}`} />
         </button>
         <span className="text-[11px] tabular-nums text-ink/40">{formatKm(km)}</span>
+        {leg.durationSec != null && (
+          <button onClick={() => setOpen(true)} className="flex items-center gap-0.5 rounded-full bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand" title="This leg has its own travel time">
+            <Timer className="size-3" /> {formatSeconds(leg.durationSec)}
+          </button>
+        )}
         {routing === "loading" ? (
           <span className="flex items-center gap-1 text-[10px] text-ink/40"><Loader2 className="size-3 animate-spin" /> routing</span>
         ) : source ? (
           <span
             title={leg.route?.provider ? `${ROUTE_SOURCE_LABEL[source]} · ${leg.route.provider}` : ROUTE_SOURCE_LABEL[source]}
             className={`rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${
-              source === "road" ? "bg-emerald-400/10 text-emerald-300" : source === "great-circle" ? "bg-sky-400/10 text-sky-300" : "bg-ink/[0.035] text-ink/40"
+              source === "road" ? "bg-emerald-50 text-emerald-700" : source === "great-circle" ? "bg-sky-50 text-sky-700" : "bg-ink/[0.035] text-ink/50"
             }`}
           >
             {source === "road" ? "real route" : source === "great-circle" ? "great circle" : routing === "failed" ? "approx · no route" : "approx"}
@@ -72,7 +83,6 @@ function LegRow({ leg, index }: { leg: Leg; index: number }) {
                         if (label === null) return;
                         setLegMode(leg.id, m, label.trim() || undefined);
                       } else setLegMode(leg.id, m);
-                      setOpen(false);
                     }}
                     className={`flex flex-col items-center gap-1 rounded-lg py-2 text-[10px] transition ${on ? "bg-brand/15 text-brand" : "text-muted hover:bg-ink/[0.035] hover:text-ink"}`}
                   >
@@ -81,6 +91,11 @@ function LegRow({ leg, index }: { leg: Leg; index: number }) {
                   </button>
                 );
               })}
+            </div>
+            <div className="mb-2 rounded-xl border border-line bg-white p-3">
+              <DurationSlider label="Travel time for this leg" value={leg.durationSec} range={TRAVEL_SECONDS}
+                autoLabel={modeSec != null ? `Same as all ${TRANSPORT[leg.mode].label.toLowerCase()} trips · ${formatSeconds(modeSec)}` : `Auto · ${formatSeconds(autoSec)}`}
+                onChange={(sec) => setLegDuration(leg.id, sec)} />
             </div>
           </motion.div>
         )}
