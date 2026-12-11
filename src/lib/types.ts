@@ -113,6 +113,9 @@ export interface SavedPreset {
   settings: AnimationSettings;
 }
 
+/** Photos one destination can hold. */
+export const MAX_STOP_PHOTOS = 40;
+
 export interface UserInfo {
   id: string;
   email: string | null;

@@ -35,7 +35,7 @@ export const PRESETS: PresetDef[] = [
   {
     id: "cinematic",
     name: "Cinematic",
-    tagline: "Dramatic camera, sweeping zooms, elegant serif titles",
+    tagline: "Sweeping camera moves and serif titles",
     swatch: ["#0b1220", "#f5c46b"],
     settings: {
       mapStyle: "night", routeColor: "#f5c46b", accentColor: "#ffffff", markerStyle: "glow",
@@ -45,7 +45,7 @@ export const PRESETS: PresetDef[] = [
   {
     id: "minimalist",
     name: "Minimalist",
-    tagline: "Clean flat map, thin lines, quiet markers",
+    tagline: "Thin lines on a flat map",
     swatch: ["#e9e6df", "#111111"],
     settings: {
       mapStyle: "flat", routeColor: "#111111", accentColor: "#111111", markerStyle: "dot",
@@ -55,7 +55,7 @@ export const PRESETS: PresetDef[] = [
   {
     id: "documentary",
     name: "Travel Documentary",
-    tagline: "Satellite Earth, rich detail, documentary labels",
+    tagline: "Satellite imagery with detailed labels",
     swatch: ["#1b2a1f", "#ffe3a3"],
     settings: {
       mapStyle: "satellite", routeColor: "#ffe3a3", accentColor: "#ffffff", markerStyle: "ring",
@@ -65,7 +65,7 @@ export const PRESETS: PresetDef[] = [
   {
     id: "flight-tracker",
     name: "Flight Tracker",
-    tagline: "Dark map, neon routes, aviation telemetry",
+    tagline: "Neon routes and flight data on a dark map",
     swatch: ["#05070b", "#38e1ff"],
     settings: {
       mapStyle: "dark", routeColor: "#38e1ff", accentColor: "#38e1ff", markerStyle: "ring",

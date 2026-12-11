@@ -67,3 +67,23 @@ test("overview of a round-the-world trip stays near the equator, not a pole", ()
   const tl = buildTimeline([j], DEFAULT_SETTINGS, { width: 1280, height: 720 });
   assert.ok(Math.abs(tl.overview.center[1]) < 50, String(tl.overview.center));
 });
+
+test("a stop with several photos dwells longer and shows them in order", () => {
+  const [j] = sampleJourneys();
+  const settings = { ...DEFAULT_SETTINGS, showMemories: true };
+  const size = { width: 1280, height: 720 };
+  const stopId = j.stops[1].id;
+  const withPhotos = (n: number) => ({
+    ...j,
+    stops: j.stops.map((s) => (s.id === stopId ? { ...s, showMemory: true, photos: Array.from({ length: n }, (_, i) => `/p${i}.jpg`) } : { ...s, photos: [] })),
+  });
+  const dwell = (n: number) => buildTimeline([withPhotos(n)], settings, size).segments.find((s) => s.kind === "dwell" && s.stop.id === stopId)!;
+  const one = dwell(1), three = dwell(3), ten = dwell(10);
+  assert.ok(three.t1 - three.t0 > one.t1 - one.t0);
+  assert.equal(ten.kind === "dwell" && ten.stop.photos.length, 4, "the video uses at most 4 photos per stop");
+
+  // The recap montage takes at most 2 photos from each stop.
+  const recap = buildTimeline([withPhotos(10)], settings, size, { mode: "recap" });
+  const montage = recap.segments.find((s) => s.kind === "montage");
+  assert.ok(montage && montage.kind === "montage" && montage.photos.length === 2);
+});

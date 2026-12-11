@@ -9,11 +9,11 @@ import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
-  title: "Wayline — Travel Animation Generator",
-  description: "Turn your travels into cinematic animated maps and annual recaps.",
+  title: "Wayline · Travel Animation Generator",
+  description: "Animate your trips on a 3D globe and export them as video.",
 };
 
-export const viewport: Viewport = { themeColor: "#07090e", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

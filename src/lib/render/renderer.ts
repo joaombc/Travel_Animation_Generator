@@ -336,13 +336,18 @@ function textColors(tl: Timeline) {
   };
 }
 
-function drawStopCard(ctx: CanvasRenderingContext2D, tl: Timeline, stop: PStop, memory: boolean, alpha: number, W: number, H: number, u: number) {
+function drawStopCard(ctx: CanvasRenderingContext2D, tl: Timeline, stop: PStop, memory: boolean, alpha: number, W: number, H: number, u: number, p = 0) {
   const s = tl.settings;
   const col = textColors(tl);
   const portrait = H > W * 1.1;
   const slide = (1 - easeOutCubic(alpha)) * u * 3;
   const pad = u * 2.6;
-  const photo = memory && stop.photo ? imageIfReady(stop.photo) : null;
+  // Cycle through the stop's photos over the dwell; crossfade near each switch.
+  const photos = memory ? stop.photos : [];
+  const slot = photos.length ? Math.min(photos.length - 1, Math.floor(p * photos.length)) : 0;
+  const slotP = photos.length ? p * photos.length - slot : 0;
+  const photo = photos.length ? imageIfReady(photos[slot]) ?? photos.map(imageIfReady).find(Boolean) ?? null : null;
+  const next = photos.length > 1 && slot < photos.length - 1 && slotP > 0.85 ? imageIfReady(photos[slot + 1]) : null;
   const notes = memory && stop.notes ? stop.notes : "";
   const cw = portrait ? W - u * 8 : Math.min(W * 0.42, u * 62);
   const nameSize = u * (s.font === "serif" ? 5.6 : 5);
@@ -360,7 +365,23 @@ function drawStopCard(ctx: CanvasRenderingContext2D, tl: Timeline, stop: PStop, 
     ctx.save();
     roundRect(ctx, x + pad * 0.6, cy - pad * 0.4, cw - pad * 1.2, photoH, u * 1.1);
     ctx.clip();
-    drawCover(ctx, photo, x + pad * 0.6, cy - pad * 0.4, cw - pad * 1.2, photoH, 1.02);
+    drawCover(ctx, photo, x + pad * 0.6, cy - pad * 0.4, cw - pad * 1.2, photoH, 1.02 + slotP * 0.04);
+    if (next) {
+      ctx.globalAlpha = alpha * ((slotP - 0.85) / 0.15);
+      drawCover(ctx, next, x + pad * 0.6, cy - pad * 0.4, cw - pad * 1.2, photoH, 1.02);
+      ctx.globalAlpha = alpha;
+    }
+    if (photos.length > 1) {
+      // Position dots: one per photo.
+      const dot = u * 0.45, gap = u * 1.3;
+      const dx = x + cw / 2 - ((photos.length - 1) * gap) / 2, dy = cy - pad * 0.4 + photoH - u * 1.3;
+      photos.forEach((_, i) => {
+        ctx.beginPath();
+        ctx.arc(dx + i * gap, dy, dot, 0, Math.PI * 2);
+        ctx.fillStyle = i === slot ? "#ffffff" : "rgba(255,255,255,0.45)";
+        ctx.fill();
+      });
+    }
     ctx.restore();
     cy += photoH + u * 1.4;
   }
@@ -640,7 +661,7 @@ export function renderFrame(ctx: CanvasRenderingContext2D, tl: Timeline, frame: 
   for (const o of frame.overlays) {
     switch (o.type) {
       case "title": drawTitle(ctx, tl, o.alpha, o.p, W, H, u); break;
-      case "stop": drawStopCard(ctx, tl, o.stop, o.memory, o.alpha, W, H, u); break;
+      case "stop": drawStopCard(ctx, tl, o.stop, o.memory, o.alpha, W, H, u, o.p); break;
       case "leg": drawLegChip(ctx, tl, o.leg, o.p, o.alpha, W, u); break;
       case "trip": drawTripCard(ctx, tl, o.index, o.alpha, W, H, u); break;
       case "stats": drawStats(ctx, tl, o.alpha, o.local, W, H, u); break;

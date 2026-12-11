@@ -22,6 +22,19 @@ export const ALLOWED: Record<string, string> = {
   "audio/ogg": "ogg",
 };
 
+/** True when the bytes really are the image type the client claimed. */
+export function matchesImageType(bytes: Uint8Array, mime: string): boolean {
+  const b = (i: number) => bytes[i];
+  const ascii = (from: number, text: string) => [...text].every((c, i) => bytes[from + i] === c.charCodeAt(0));
+  switch (mime) {
+    case "image/jpeg": return b(0) === 0xff && b(1) === 0xd8 && b(2) === 0xff;
+    case "image/png": return b(0) === 0x89 && ascii(1, "PNG");
+    case "image/webp": return ascii(0, "RIFF") && ascii(8, "WEBP");
+    case "image/gif": return ascii(0, "GIF8");
+    default: return true;
+  }
+}
+
 export async function putFile(bytes: Uint8Array, mime: string): Promise<string> {
   const ext = ALLOWED[mime];
   if (!ext) throw new Error("Unsupported file type");

@@ -15,17 +15,17 @@ import { MODE_ICON } from "@/components/TimelineEditor";
 function BarList({ items, max = 8, unit }: { items: { key: string; label: React.ReactNode; value: number; display?: string }[]; max?: number; unit?: string }) {
   const top = items.slice(0, max);
   const peak = Math.max(1, ...top.map((i) => i.value));
-  if (!top.length) return <p className="text-sm text-white/40">Nothing yet.</p>;
+  if (!top.length) return <p className="text-sm text-ink/40">Nothing yet.</p>;
   return (
     <ul className="space-y-2.5">
       {top.map((i, k) => (
         <li key={i.key}>
           <div className="mb-1 flex items-center justify-between text-sm">
-            <span className="flex min-w-0 items-center gap-2 truncate text-white/85">{i.label}</span>
-            <span className="shrink-0 tabular-nums text-white/55">{i.display ?? i.value.toLocaleString("en-US")}{unit ? ` ${unit}` : ""}</span>
+            <span className="flex min-w-0 items-center gap-2 truncate text-ink/80">{i.label}</span>
+            <span className="shrink-0 tabular-nums text-muted">{i.display ?? i.value.toLocaleString("en-US")}{unit ? ` ${unit}` : ""}</span>
           </div>
-          <div className="h-1.5 rounded-full bg-white/[0.06]">
-            <motion.div className="h-full rounded-full bg-gold" initial={{ width: 0 }} animate={{ width: `${(i.value / peak) * 100}%` }} transition={{ delay: k * 0.04, duration: 0.6, ease: "easeOut" }} />
+          <div className="h-1.5 rounded-full bg-ink/[0.06]">
+            <motion.div className="h-full rounded-full bg-brand" initial={{ width: 0 }} animate={{ width: `${(i.value / peak) * 100}%` }} transition={{ delay: k * 0.04, duration: 0.6, ease: "easeOut" }} />
           </div>
         </li>
       ))}
@@ -35,8 +35,8 @@ function BarList({ items, max = 8, unit }: { items: { key: string; label: React.
 
 function Card({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5 ${className}`}>
-      <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">{title}</h2>
+    <section className={`rounded-lg border border-line bg-white p-5 ${className}`}>
+      <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/40">{title}</h2>
       {children}
     </section>
   );
@@ -54,24 +54,24 @@ export default function StatsPage() {
   const modes = (Object.entries(s.modeCounts) as [TransportMode, number][]).sort((a, b) => b[1] - a[1]);
   const peakYearKm = Math.max(1, ...all.byYear.map((y) => y.distanceKm));
 
-  if (!loaded) return <div className="grid min-h-dvh place-items-center text-white/40"><Loader2 className="size-5 animate-spin" /></div>;
+  if (!loaded) return <div className="grid min-h-dvh place-items-center text-ink/40"><Loader2 className="size-5 animate-spin" /></div>;
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 md:px-10 md:py-12">
-      <h1 className="font-display text-4xl">Travel statistics</h1>
-      <p className="mt-1 text-sm text-white/50">Calculated from your itineraries. Layovers only count as visited when you mark them.</p>
+      <h1 className="font-semibold tracking-tight text-4xl">Travel statistics</h1>
+      <p className="mt-1 text-sm text-muted">These numbers come from your itineraries. A layover counts as a visit only if you mark it as visited.</p>
 
       <div className="mt-6 flex flex-wrap gap-1.5" role="tablist" aria-label="Filter by year">
         {(["all", ...years] as const).map((y) => (
-          <button key={y} role="tab" aria-selected={year === y} onClick={() => setYear(y)} className={`rounded-full px-4 py-1.5 text-sm transition ${year === y ? "bg-gold text-black" : "bg-white/[0.05] text-white/60 hover:text-white"}`}>
+          <button key={y} role="tab" aria-selected={year === y} onClick={() => setYear(y)} className={`rounded-full px-4 py-1.5 text-sm transition ${year === y ? "bg-brand text-white" : "bg-ink/[0.035] text-muted hover:text-ink"}`}>
             {y === "all" ? "All time" : y}
           </button>
         ))}
       </div>
 
       {journeys.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-white/50">
-          No journeys yet. <Link href="/journeys/new" className="text-gold hover:underline">Create one</Link> to see your statistics.
+        <div className="mt-10 rounded-lg border border-dashed border-line p-10 text-center text-sm text-muted">
+          No journeys yet. <Link href="/journeys/new" className="text-brand hover:underline">Create one</Link> to see your statistics.
         </div>
       ) : (
         <>
@@ -93,7 +93,7 @@ export default function StatsPage() {
               <BarList
                 items={modes.map(([m, n]) => {
                   const I = MODE_ICON[m];
-                  return { key: m, label: <><I className="size-4 text-gold" /> {TRANSPORT[m].label}</>, value: n, display: `${n} · ${formatKm(s.modeDistance[m] ?? 0)}` };
+                  return { key: m, label: <><I className="size-4 text-brand" /> {TRANSPORT[m].label}</>, value: n, display: `${n} · ${formatKm(s.modeDistance[m] ?? 0)}` };
                 })}
               />
             </Card>
@@ -104,14 +104,14 @@ export default function StatsPage() {
               <div className="flex h-48 items-end gap-3">
                 {all.byYear.map((y, i) => (
                   <button key={y.year} onClick={() => setYear(y.year)} className="group flex h-full flex-1 flex-col items-center justify-end gap-2" aria-label={`${y.year}: ${formatKm(y.distanceKm)}`}>
-                    <span className="text-[11px] tabular-nums text-white/0 transition group-hover:text-white/70">{formatKm(y.distanceKm)}</span>
+                    <span className="text-[11px] tabular-nums text-white/0 transition group-hover:text-ink/80">{formatKm(y.distanceKm)}</span>
                     <motion.div
-                      className={`w-full max-w-16 rounded-t-lg ${year === y.year ? "bg-gold" : "bg-white/15 group-hover:bg-white/25"}`}
+                      className={`w-full max-w-16 rounded-t-lg ${year === y.year ? "bg-brand" : "bg-ink/10 group-hover:bg-ink/20"}`}
                       initial={{ height: 0 }}
                       animate={{ height: `${Math.max(3, (y.distanceKm / peakYearKm) * 100)}%` }}
                       transition={{ delay: i * 0.05, duration: 0.6 }}
                     />
-                    <span className={`text-xs ${year === y.year ? "text-gold" : "text-white/50"}`}>{y.year}</span>
+                    <span className={`text-xs ${year === y.year ? "text-brand" : "text-muted"}`}>{y.year}</span>
                   </button>
                 ))}
               </div>
@@ -119,16 +119,16 @@ export default function StatsPage() {
             <Card title="Highlights">
               <dl className="space-y-4 text-sm">
                 {s.longestLeg && (
-                  <div><dt className="text-white/45">Longest leg</dt><dd className="mt-0.5 text-white">{s.longestLeg.from} → {s.longestLeg.to} <span className="text-white/50">· {formatKm(s.longestLeg.km)} by {TRANSPORT[s.longestLeg.mode].label.toLowerCase()}</span></dd></div>
+                  <div><dt className="text-ink/40">Longest leg</dt><dd className="mt-0.5 text-ink">{s.longestLeg.from} → {s.longestLeg.to} <span className="text-muted">· {formatKm(s.longestLeg.km)} by {TRANSPORT[s.longestLeg.mode].label.toLowerCase()}</span></dd></div>
                 )}
                 {s.longestJourney && (
-                  <div><dt className="text-white/45">Longest journey</dt><dd className="mt-0.5"><Link className="text-white hover:text-gold" href={`/journeys/${s.longestJourney.id}`}>{s.longestJourney.title}</Link> <span className="text-white/50">· {formatKm(s.longestJourney.km)}</span></dd></div>
+                  <div><dt className="text-ink/40">Longest journey</dt><dd className="mt-0.5"><Link className="text-ink hover:text-brand" href={`/journeys/${s.longestJourney.id}`}>{s.longestJourney.title}</Link> <span className="text-muted">· {formatKm(s.longestJourney.km)}</span></dd></div>
                 )}
                 {s.firstTrip && (
-                  <div><dt className="text-white/45">First registered trip</dt><dd className="mt-0.5"><Link className="text-white hover:text-gold" href={`/journeys/${s.firstTrip.id}`}>{s.firstTrip.title}</Link> <span className="text-white/50">· {formatDate(s.firstTrip.date)}</span></dd></div>
+                  <div><dt className="text-ink/40">First registered trip</dt><dd className="mt-0.5"><Link className="text-ink hover:text-brand" href={`/journeys/${s.firstTrip.id}`}>{s.firstTrip.title}</Link> <span className="text-muted">· {formatDate(s.firstTrip.date)}</span></dd></div>
                 )}
                 {s.latestTrip && (
-                  <div><dt className="text-white/45">Most recent trip</dt><dd className="mt-0.5"><Link className="text-white hover:text-gold" href={`/journeys/${s.latestTrip.id}`}>{s.latestTrip.title}</Link> <span className="text-white/50">· {formatDate(s.latestTrip.date)}</span></dd></div>
+                  <div><dt className="text-ink/40">Most recent trip</dt><dd className="mt-0.5"><Link className="text-ink hover:text-brand" href={`/journeys/${s.latestTrip.id}`}>{s.latestTrip.title}</Link> <span className="text-muted">· {formatDate(s.latestTrip.date)}</span></dd></div>
                 )}
               </dl>
             </Card>

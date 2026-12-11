@@ -142,7 +142,7 @@ export async function exportVideo(req: ExportRequest): Promise<{ blob: Blob; dur
     await preloadAssets({
       modes: tl.legs.map((l) => l.mode),
       colors: [["rgba(0,0,0,0.35)", "#ffffff"], ["#111111", "none"], ["#ffffff", "none"]],
-      photos: tl.stops.filter((s) => s.photo).map((s) => s.photo!),
+      photos: tl.stops.flatMap((s) => s.photos),
     });
 
     const videoCfg = await pickVideoCodec(width, height, fps, width * height > 1920 * 1088 ? 40_000_000 : 14_000_000);

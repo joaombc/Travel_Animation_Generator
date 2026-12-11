@@ -330,20 +330,20 @@ export const MapStage = forwardRef<MapStageHandle, Props>(function MapStage(
         {!ready && (
           <div className="absolute inset-0 grid place-items-center bg-ink">
             <div className="flex items-center gap-3 text-sm text-white/60">
-              <span className="size-4 animate-spin rounded-full border-2 border-white/15 border-t-gold" /> Loading globe…
+              <span className="size-4 animate-spin rounded-full border-2 border-white/15 border-t-brand" /> Loading globe…
             </div>
           </div>
         )}
         {tileErrors > 8 && ready && mode === "edit" && (
-          <div className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 text-[11px] text-white/70">Some map tiles failed to load — check your connection.</div>
+          <div className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 text-[11px] text-white/70">Some map tiles didn’t load. Check your connection.</div>
         )}
       </div>
 
       {mode === "play" && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-3 md:p-5">
-          <div className="glass pointer-events-auto flex w-full max-w-3xl items-center gap-3 rounded-2xl px-3 py-2 shadow-2xl">
+          <div className="glass-dark pointer-events-auto flex w-full max-w-3xl items-center gap-3 rounded-xl px-3 py-2 shadow-2xl">
             <button
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-gold text-black transition hover:bg-[#ffd58a]"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-white transition hover:bg-brand-hover"
               onClick={() => {
                 if (!playing && tRef.current >= duration) seek(0);
                 setPlaying(!playing);
@@ -358,7 +358,7 @@ export const MapStage = forwardRef<MapStageHandle, Props>(function MapStage(
             <span className="w-10 text-right font-mono text-[11px] tabular-nums text-white/60">{fmt(time)}</span>
             <div className="relative flex-1">
               <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/10">
-                <div className="h-full rounded-full bg-gold" style={{ width: `${duration ? (time / duration) * 100 : 0}%` }} />
+                <div className="h-full rounded-full bg-brand" style={{ width: `${duration ? (time / duration) * 100 : 0}%` }} />
               </div>
               {timeline?.segments
                 .filter((s) => s.kind === "dwell")
